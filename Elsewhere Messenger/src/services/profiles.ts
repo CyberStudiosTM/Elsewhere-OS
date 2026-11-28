@@ -23,6 +23,20 @@ function client() {
   if (isProfileWindow()) return (borrowed ??= borrowingClient(borrowedAccessToken)) || cloud
   return cloud
 }
+/** The signed-in client Profiles use (borrowed from the main window inside the Profile window). */
+export const profilesClient = () => client()
+/** The signed-in person's account id, read from the token the Profile window uses. */
+export async function profilesUserId(): Promise<string | null> {
+  let token: string | null = null
+  if (isProfileWindow()) token = await borrowedAccessToken()
+  else if (cloud) token = (await cloud.auth.getSession()).data.session?.access_token || null
+  if (!token) return null
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const sub = JSON.parse(atob(part + '='.repeat((4 - part.length % 4) % 4))).sub
+    return typeof sub === 'string' && /^[0-9a-f-]{36}$/i.test(sub) ? sub : null
+  } catch { return null }
+}
 /** Shared RPC helper for profile-related services (Exchange etc.). */
 export const callProfiles = <T,>(name: string, args?: Record<string, unknown>) => call<T>(name, args)
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {

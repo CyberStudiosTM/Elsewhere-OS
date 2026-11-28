@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  ACTIONS, ADAPT_MODES, ANIMATIONS, DESIGN_WIDTH, FONTS, MODULES, TRIGGERS, renderDesignPage, slugify,
+  ACTIONS, ADAPT_MODES, ANIMATIONS, DESIGN_WIDTH, FONTS, MODULES, TRIGGERS, normalizePagePackage, renderDesignPage, slugify,
   type Design, type DesignElement, type DesignPage, type DesignStyle, type ElementKind, type ModuleName, type ProfileData, type ProfileDoc,
 } from './profileRender'
 import CodeEditor from './CodeEditor'
@@ -8,6 +8,7 @@ import AlgoPanel from './AlgoPanel'
 import WidgetsStudio, { WidgetPropsForm } from './WidgetsStudio'
 import AssetManager from './AssetManager'
 import { VIBES, generateLayout, type Decoration, type GeneratorOptions, type Structure, type Vibe } from './layoutGenerator'
+import { dataUrlBlob } from '../services/profileMedia'
 import './Designer.css'
 
 // Profile Workshop · Visual Designer: a Wix-style free-form editor. It edits doc.design; the shared renderer
@@ -28,6 +29,8 @@ type Props = {
   createPoll?: (question: string, options: string[]) => Promise<string>
   /** Lists my webrings for the Webring piece. */
   listWebrings?: () => Promise<{ id: string; name: string }[]>
+  /** Uploads a picture to profile storage and returns its link (Import page needs it). */
+  uploadPicture?: (blob: Blob) => Promise<string>
 }
 type Box = { x: number; y: number; w: number; h: number }
 type Drag = { kind: 'move' | 'resize'; dir: string; startX: number; startY: number; start: Map<string, Box>; before: Design; rootBefore: Design; moved: boolean }
@@ -85,8 +88,10 @@ function NumberField({ label: text, value, min, max, step = 1, onChange }: { lab
     onChange={e => { const v = Number(e.target.value); if (isFinite(v)) onChange(Math.min(max, Math.max(min, v))) }} /></label>
 }
 
-export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pickImage, onError, sandboxUrl, createPoll, listWebrings }: Props) {
+export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pickImage, onError, sandboxUrl, createPoll, listWebrings, uploadPicture }: Props) {
   const [coding, setCoding] = useState(false)
+  const [importing, setImporting] = useState('')
+  const pageFile = useRef<HTMLInputElement>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [generating, setGenerating] = useState(false)
   const [algo, setAlgo] = useState(false)
@@ -367,6 +372,39 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       elements: source.map(e => ({ ...e, id: newId(), global: undefined, on: undefined })) }
     commitRoot({ ...root, on: true, pages: [...root.pages, pg] }); setPage(slug); setSelected([])
   }
+  /** Imports a page file (.epage): uploads its pictures to profile storage, then adds it as a new page
+   *  (one full-width code block) without touching any other page. */
+  async function importPage(file: File | undefined) {
+    if (!file || importing) return
+    try {
+      const pkg = normalizePagePackage(JSON.parse(await file.text()))
+      if (!pkg) throw new Error('That isn’t an Elsewhere page file (.epage).')
+      if (root.pages.length >= 12) throw new Error('Profiles can have up to 13 pages. Delete one first.')
+      if (docRef.current.assets.length + pkg.pictures.length > 80) throw new Error(`This page has ${pkg.pictures.length} pictures and your project would go over 80. Remove some unused pictures first.`)
+      if (pkg.pictures.length && !uploadPicture) throw new Error('Sign in to Elsewhere to import pages with pictures.')
+      const taken = new Set(docRef.current.assets.map(a => a.id))
+      const added: ProfileDoc['assets'] = []
+      let { html, css, js } = pkg.code
+      for (const [i, pic] of pkg.pictures.entries()) {
+        setImporting(`Uploading pictures ${i + 1} of ${pkg.pictures.length}…`)
+        const src = await uploadPicture!(dataUrlBlob(pic.data))
+        let id = pic.id
+        while (taken.has(id)) id = newId()
+        taken.add(id)
+        if (id !== pic.id) { const re = new RegExp('asset:' + pic.id + '(?![a-z0-9])', 'g'); html = html.replace(re, 'asset:' + id); css = css.replace(re, 'asset:' + id); js = js.replace(re, 'asset:' + id) }
+        added.push({ id, name: pic.name, src, w: pic.w, h: pic.h, folder: pkg.name.slice(0, 30), tags: ['imported'], fav: false, origin: 'page file' })
+      }
+      const slugs = new Set(['home', ...root.pages.map(x => x.slug)])
+      let slug = slugify(pkg.name); while (slugs.has(slug)) slug = slug.slice(0, 26) + '-' + Math.floor(Math.random() * 90 + 10)
+      const pg: DesignPage = { id: newId(), name: pkg.name, slug, hidden: false, height: pkg.height,
+        elements: [{ id: newId(), kind: 'code', x: 0, y: 0, w: DESIGN_WIDTH, h: pkg.height, z: 1, code: { html, css, js }, style: {} }] }
+      past.current.push(docRef.current.design); future.current = []
+      docRef.current = { ...docRef.current, assets: [...docRef.current.assets, ...added], design: { ...docRef.current.design, on: true, pages: [...docRef.current.design.pages, pg] } }
+      onDoc(docRef.current); syncHistory(); setPage(slug); setSelected([])
+    } catch (cause) {
+      onError(cause instanceof SyntaxError ? 'That file isn’t a readable page file.' : cause instanceof Error ? cause.message : String(cause))
+    } finally { setImporting('') }
+  }
   const movePage = (slug: string, step: -1 | 1) => {
     const list = [...root.pages]; const i = list.findIndex(x => x.slug === slug); const j = i + step
     if (i < 0 || j < 0 || j >= list.length) return
@@ -386,6 +424,8 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       </li>)}
     </ol>
     <div className="dz-row"><button type="button" onClick={() => addPage()}>+ Page</button><button type="button" onClick={() => addPage(page === 'home' ? 'home' : currentPage)}>⧉ Duplicate</button></div>
+    <div className="dz-row"><button type="button" disabled={!!importing} title="Add a page someone made as an Elsewhere page file (.epage). Its pictures upload to your profile storage." onClick={() => pageFile.current?.click()}>{importing || '⇪ Import page'}</button>
+      <input ref={pageFile} type="file" accept=".epage,application/json" hidden onChange={e => { void importPage(e.target.files?.[0]); e.target.value = '' }} /></div>
     {currentPage && <div className="dz-row">
       <button type="button" onClick={() => { const n = window.prompt('Page name', currentPage.name)?.trim().slice(0, 40); if (n) commitRoot({ ...root, pages: root.pages.map(x => x.slug === page ? { ...x, name: n } : x) }) }}>✎ Rename</button>
       <button type="button" onClick={() => commitRoot({ ...root, pages: root.pages.map(x => x.slug === page ? { ...x, hidden: !x.hidden } : x) })}>{currentPage.hidden ? 'Show' : 'Hide'}</button>

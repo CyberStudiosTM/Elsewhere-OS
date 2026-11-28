@@ -4,6 +4,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, blankDoc, normalizeAssets, normalizeDesign, normalizeDoc, renderProfile, type ProfileData, type ProfileDoc } from './profileRender'
 import { ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
 import { toolbarAction } from '../services/toolbarActions'
+import { uploadProfilePicture } from '../services/profileMedia'
 import { ELSEWHERE_BUDDY_PREFIX } from '../services/connectedClient'
 import Designer from './Designer'
 import HomeApp from './HomeApp'
@@ -208,7 +209,7 @@ export default function ProfileApp() {
     : handle === '~home' ? <div className="pa-body pa-home">{mine && <HomeApp onOpen={h => open(h === 'me' ? mine.handle : h)} onError={m => { if (/^(Joined|Request sent)/.test(m)) setNotice(m); else setError(m) }} />}</div>
     : editing && isMine && mode === 'designer' && previewData ? <div className="pa-body pa-designer">
       <Designer doc={doc} data={previewData} dirty={dirty} onDoc={next => { setDoc(next); setDirty(true) }} onSave={publish => void save(publish)}
-        onLeave={() => setMode('quick')} pickImage={file => shrinkImage(file, 800, 800)} onError={setError} createPoll={createPoll} listWebrings={myWebrings} />
+        onLeave={() => setMode('quick')} pickImage={file => shrinkImage(file, 800, 800)} onError={setError} createPoll={createPoll} listWebrings={myWebrings} uploadPicture={uploadProfilePicture} />
     </div> : <div className={editing && isMine ? 'pa-body is-editing' : 'pa-body'}>
       {editing && isMine && <aside className="pa-editor" aria-label="Quick Customize">
         <div className="pa-editor-actions">
