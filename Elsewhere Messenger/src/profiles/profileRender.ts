@@ -618,6 +618,11 @@ function spriteEl(src: string, sp: NonNullable<DesignElement['sprite']>, alt: st
   }
   return el
 }
+/** True when the Visual Designer draws this profile: it's switched on and the home page or any visible page has something on it. */
+export function usesDesign(doc: Pick<ProfileDoc, 'design'>): boolean {
+  const d = doc.design
+  return d.on && (d.elements.length > 0 || d.pages.some(pg => !pg.hidden && pg.elements.length > 0))
+}
 /** Elements shown on a page: that page's own, plus the home page's global ones. */
 export function pageElements(design: Design, slug = 'home'): DesignElement[] {
   const page = design.pages.find(pg => pg.slug === slug && !pg.hidden)
@@ -765,9 +770,10 @@ export function renderProfile(host: HTMLElement, data: ProfileData, actions: Pro
   }
   const doc = normalizeDoc(data.doc)
   const name = data.display_name || data.handle || ''
-  const page = pageShell(doc, doc.design.on && doc.design.elements.length ? 'designer' : doc.layout)
+  const designed = usesDesign(doc)
+  const page = pageShell(doc, designed ? 'designer' : doc.layout)
   if (data.access === 'owner' && !data.published) page.append(h('p', { class: 'ep-draft-note' }, 'Preview: this profile isn’t published yet, so only you can see it.'))
-  if (doc.design.on && doc.design.elements.length) {
+  if (designed) {
     page.append(designCanvas(doc, data, actions))
     host.append(page)
     return

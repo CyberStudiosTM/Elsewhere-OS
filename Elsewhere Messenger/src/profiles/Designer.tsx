@@ -31,6 +31,10 @@ type Props = {
   listWebrings?: () => Promise<{ id: string; name: string }[]>
   /** Uploads a picture to profile storage and returns its link (Import page needs it). */
   uploadPicture?: (blob: Blob) => Promise<string>
+  /** Page to open first (e.g. one that was just imported). */
+  startPage?: string
+  /** Saves the draft and goes back to viewing my profile. */
+  onExit?: () => void
 }
 type Box = { x: number; y: number; w: number; h: number }
 type Drag = { kind: 'move' | 'resize'; dir: string; startX: number; startY: number; start: Map<string, Box>; before: Design; rootBefore: Design; moved: boolean }
@@ -88,7 +92,7 @@ function NumberField({ label: text, value, min, max, step = 1, onChange }: { lab
     onChange={e => { const v = Number(e.target.value); if (isFinite(v)) onChange(Math.min(max, Math.max(min, v))) }} /></label>
 }
 
-export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pickImage, onError, sandboxUrl, createPoll, listWebrings, uploadPicture }: Props) {
+export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pickImage, onError, sandboxUrl, createPoll, listWebrings, uploadPicture, startPage, onExit }: Props) {
   const [coding, setCoding] = useState(false)
   const [importing, setImporting] = useState('')
   const pageFile = useRef<HTMLInputElement>(null)
@@ -111,8 +115,9 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
   const [history, setHistory] = useState({ undo: 0, redo: 0 })
   const syncHistory = () => setHistory({ undo: past.current.length, redo: future.current.length })
 
-  const [page, setPageState] = useState('home')
-  const pageRef = useRef('home')
+  const firstPage = startPage && doc.design.pages.some(pg => pg.slug === startPage) ? startPage : 'home'
+  const [page, setPageState] = useState(firstPage)
+  const pageRef = useRef(firstPage)
   /** Switches the page being edited (the ref keeps callbacks in step without an effect). */
   const setPage = (slug: string) => { pageRef.current = slug; setPageState(slug) }
   const setDesign = useCallback((next: Design) => {
@@ -360,6 +365,7 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
     </div>
     {generatorDialog}
     <button type="button" className="dz-link" onClick={onLeave}>← Back to Quick Customize</button>
+    {onExit && <button type="button" className="dz-link" onClick={onExit}>← Back to my profile</button>}
   </div>
 
   const ordered = [...design.elements].sort((a, b) => b.z - a.z)
@@ -383,6 +389,19 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       docRef.current = out.doc
       onDoc(docRef.current); syncHistory(); setPage(out.slug); setSelected([])
     } catch (cause) { onError(cause instanceof Error ? cause.message : String(cause)) } finally { setImporting('') }
+  }
+  /** Makes the current page the home page. The old home page becomes a normal page if it had anything on it. */
+  function makeHome() {
+    if (!currentPage) return
+    if (!window.confirm(`Make “${currentPage.name}” your home page? Visitors will see it first.`)) return
+    const oldHome = root.elements.filter(e => !e.global)
+    const keepGlobal = root.elements.filter(e => e.global)
+    const taken = new Set(root.pages.filter(x => x.slug !== page).map(x => x.slug)); taken.add('home')
+    let oldSlug = slugify(root.homeName); while (taken.has(oldSlug)) oldSlug = oldSlug.slice(0, 26) + '-' + Math.floor(Math.random() * 90 + 10)
+    const pages = root.pages.flatMap(x => x.slug !== page ? [x]
+      : oldHome.length ? [{ ...x, id: newId(), name: root.homeName, slug: oldSlug, height: root.height, elements: oldHome.map(e => ({ ...e, global: undefined })) }] : [])
+    commitRoot({ ...root, on: true, homeName: currentPage.name, height: currentPage.height, elements: [...keepGlobal, ...currentPage.elements], pages })
+    setPage('home'); setSelected([])
   }
   const movePage = (slug: string, step: -1 | 1) => {
     const list = [...root.pages]; const i = list.findIndex(x => x.slug === slug); const j = i + step
@@ -408,6 +427,7 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
     {currentPage && <div className="dz-row">
       <button type="button" onClick={() => { const n = window.prompt('Page name', currentPage.name)?.trim().slice(0, 40); if (n) commitRoot({ ...root, pages: root.pages.map(x => x.slug === page ? { ...x, name: n } : x) }) }}>✎ Rename</button>
       <button type="button" onClick={() => commitRoot({ ...root, pages: root.pages.map(x => x.slug === page ? { ...x, hidden: !x.hidden } : x) })}>{currentPage.hidden ? 'Show' : 'Hide'}</button>
+      <button type="button" title="Make this the page visitors see first" onClick={makeHome}>⌂ Make home</button>
       <button type="button" onClick={() => { if (window.confirm(`Delete the page “${currentPage.name}”?`)) { commitRoot({ ...root, pages: root.pages.filter(x => x.slug !== page) }); setPage('home'); setSelected([]) } }}>🗑</button>
     </div>}
   </>
@@ -429,6 +449,7 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       <button type="button" onClick={() => setAlgo(true)}>🧠 Code generator</button>
       <button type="button" onClick={() => setWidgets(true)}>🧩 Widgets</button>
       <button type="button" onClick={() => setAssets({ mode: 'browse' })}>🖼 Assets</button>
+      {onExit && <button type="button" title="Save your draft and go back to your profile" onClick={onExit}>← My profile</button>}
       <button type="button" onClick={onLeave}>Quick Customize</button>
       <button type="button" onClick={() => onSave(false)} disabled={!dirty}>💾 Save draft</button>
       <button type="button" className="is-primary" onClick={() => onSave(true)}>✦ Publish</button>

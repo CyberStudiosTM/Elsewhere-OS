@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizePagePackage, pageLinkSlug, withAssetLinks, PAGE_PICTURE_LIMIT } from '../profiles/profileRender'
+import { normalizePagePackage, pageLinkSlug, usesDesign, withAssetLinks, PAGE_PICTURE_LIMIT } from '../profiles/profileRender'
 import { dataUrlBlob } from '../services/profileMedia'
 
 const PIC = 'data:image/png;base64,iVBORw0KGgo='
@@ -70,5 +70,18 @@ describe('page file pictures', () => {
   })
   it('refuses anything that is not image data', () => {
     expect(() => dataUrlBlob('data:text/html;base64,PGI+')).toThrow()
+  })
+})
+
+describe('when the Visual Designer draws a profile', () => {
+  const base = { on: true, height: 900, homeName: 'Home', adapt: 'reflow' as const }
+  const code = { id: 'c1', kind: 'code' as const, x: 0, y: 0, w: 960, h: 900, z: 1, style: {}, code: { html: 'hi', css: '', js: '' } }
+  it('uses it when only an imported page has something on it', () => {
+    expect(usesDesign({ design: { ...base, elements: [], pages: [{ id: 'p', name: 'cover', slug: 'cover', hidden: false, height: 1240, elements: [code] }] } })).toBe(true)
+  })
+  it('does not when everything is empty, hidden or switched off', () => {
+    expect(usesDesign({ design: { ...base, elements: [], pages: [] } })).toBe(false)
+    expect(usesDesign({ design: { ...base, elements: [], pages: [{ id: 'p', name: 'cover', slug: 'cover', hidden: true, height: 1240, elements: [code] }] } })).toBe(false)
+    expect(usesDesign({ design: { ...base, on: false, elements: [code], pages: [] } })).toBe(false)
   })
 })

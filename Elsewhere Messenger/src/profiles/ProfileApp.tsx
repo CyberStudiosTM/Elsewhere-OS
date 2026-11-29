@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, blankDoc, normalizeAssets, normalizeDesign, normalizeDoc, renderProfile, type ProfileData, type ProfileDoc } from './profileRender'
+import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, usesDesign, blankDoc, normalizeAssets, normalizeDesign, normalizeDoc, renderProfile, type ProfileData, type ProfileDoc } from './profileRender'
 import { ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
 import { toolbarAction } from '../services/toolbarActions'
 import { uploadProfilePicture } from '../services/profileMedia'
@@ -77,6 +77,7 @@ export default function ProfileApp() {
   const [choosing, setChoosing] = useState(false)
   const [viewAs, setViewAs] = useState<'me' | 'friend' | 'public'>('me')
   const [versions, setVersions] = useState<ProfileVersion[] | string | null>(null)
+  const [startPage, setStartPage] = useState('')
   const [mode, setMode] = useState<'quick' | 'designer'>(() => params().get('mode') === 'designer' ? 'designer' : 'quick')
 
   const load = useCallback(async () => {
@@ -152,7 +153,7 @@ export default function ProfileApp() {
     try {
       const out = await importPageFile(normalizeDoc(doc), file, uploadProfilePicture, setNotice)
       try { localStorage.setItem(RECOVERY, JSON.stringify({ handle: mine.handle, doc: out.doc })) } catch { /* full */ }
-      setDoc(out.doc); setDirty(true); setMode('designer'); setEditing(true)
+      setDoc(out.doc); setDirty(true); setStartPage(out.slug); setMode('designer'); setEditing(true)
       if (handle !== mine.handle) { setHandle(mine.handle); setData(null) }
       setNotice(`Imported “${out.name}” as a new page. Pick it in the Pages panel to check it, then publish ♡`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) } finally { importBusy = false }
@@ -228,7 +229,7 @@ export default function ProfileApp() {
     : handle === '~home' ? <div className="pa-body pa-home">{mine && <HomeApp onOpen={h => open(h === 'me' ? mine.handle : h)} onError={m => { if (/^(Joined|Request sent)/.test(m)) setNotice(m); else setError(m) }} />}</div>
     : editing && isMine && mode === 'designer' && previewData ? <div className="pa-body pa-designer">
       <Designer doc={doc} data={previewData} dirty={dirty} onDoc={next => { setDoc(next); setDirty(true) }} onSave={publish => void save(publish)}
-        onLeave={() => setMode('quick')} pickImage={file => shrinkImage(file, 800, 800)} onError={setError} createPoll={createPoll} listWebrings={myWebrings} uploadPicture={uploadProfilePicture} />
+        onLeave={() => setMode('quick')} pickImage={file => shrinkImage(file, 800, 800)} onError={setError} createPoll={createPoll} listWebrings={myWebrings} uploadPicture={uploadProfilePicture} startPage={startPage} onExit={() => void (dirty ? save(false) : Promise.resolve()).then(() => setEditing(false))} />
     </div> : <div className={editing && isMine ? 'pa-body is-editing' : 'pa-body'}>
       {editing && isMine && <aside className="pa-editor" aria-label="Quick Customize">
         <div className="pa-editor-actions">
@@ -237,7 +238,7 @@ export default function ProfileApp() {
           <button type="button" onClick={() => { if (!dirty || window.confirm('Leave the editor? Your draft is kept.')) setEditing(false) }}>👁 View</button>
           <button type="button" onClick={() => setMode('designer')}>✦ Visual Designer</button>
         </div>
-        {doc.design.on && doc.design.elements.length > 0 && <small>Your profile uses your Visual Designer page. Text, pictures and friends you set here still show in its pieces.</small>}
+        {usesDesign(doc) && <small>Your profile uses your Visual Designer page. Text, pictures and friends you set here still show in its pieces.</small>}
         {data?.published && <button type="button" className="pa-link" onClick={() => { if (window.confirm('Unpublish your profile? Visitors will see “Profile not found” until you publish again.')) void unpublishProfile().then(load) }}>Unpublish</button>}
 
         <details open><summary>Layout & colors</summary>
