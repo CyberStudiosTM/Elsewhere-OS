@@ -143,6 +143,43 @@ export const MUSIC_SKINS: MusicSkin[] = [
     spin: { x: 152, y: 144, rx: 96, ry: 96 },
     accent: '#ff4fd8',
   },
+  // Candy pack, Vol. 01 (2026-11-28): cut from Cyber's approved pink skin-pack board.
+  {
+    id: 'candy-lollipop-fm', name: 'Lollipop FM', blurb: "A swirly lollipop radio with a bow, a star and a skull charm on a chain.", art: url('music-candy-lollipop-fm'), width: 394, height: 520,
+    display: { x: 108, y: 107, w: 207, h: 63, style: 'row', radius: 9 },
+    visualizer: { x: 112, y: 173, w: 199, h: 36, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 137, y: 255, r: 22 }, { control: 'play', x: 214, y: 255, r: 30 }, { control: 'next', x: 286, y: 255, r: 22 }, { control: 'minimize', x: 241, y: 38, r: 10 }, { control: 'close', x: 298, y: 38, r: 10 }],
+    accent: '#ff5fa8',
+  },
+  {
+    id: 'candy-sugarsaw', name: 'Sugarsaw', blurb: "A hot-pink chainsaw with heart cut-outs in the blade, which doubles as the volume.", art: url('music-candy-sugarsaw'), width: 922, height: 292,
+    display: { x: 249, y: 120, w: 220, h: 54, style: 'row', radius: 7 },
+    visualizer: { x: 251, y: 177, w: 216, h: 33, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 286, y: 240, r: 20 }, { control: 'play', x: 351, y: 240, r: 28 }, { control: 'next', x: 414, y: 240, r: 20 }, { control: 'minimize', x: 407, y: 100, r: 9 }, { control: 'close', x: 446, y: 100, r: 9 }],
+    volume: { x: 539, y: 203, w: 280 },
+    accent: '#ff4f9e',
+  },
+  {
+    id: 'candy-heart-attack', name: 'Heart Attack', blurb: "A jeweled heart with winged skulls and a cracked screen.", art: url('music-candy-heart-attack'), width: 560, height: 446,
+    display: { x: 136, y: 144, w: 302, h: 62, style: 'row', radius: 9 },
+    visualizer: { x: 138, y: 209, w: 298, h: 37, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 218, y: 291, r: 24 }, { control: 'play', x: 284, y: 291, r: 30 }, { control: 'next', x: 361, y: 291, r: 24 }, { control: 'minimize', x: 378, y: 76, r: 10 }, { control: 'close', x: 429, y: 76, r: 10 }],
+    accent: '#ff3f8e',
+  },
+  {
+    id: 'candy-rainbow-rampage', name: 'Rainbow Rampage', blurb: "A glittery rainbow on clouds with jelly stars.", art: url('music-candy-rainbow-rampage'), width: 556, height: 348,
+    display: { x: 184, y: 161, w: 228, h: 56, style: 'row', radius: 7 },
+    visualizer: { x: 186, y: 220, w: 224, h: 28, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 216, y: 292, r: 20 }, { control: 'play', x: 284, y: 292, r: 28 }, { control: 'next', x: 351, y: 292, r: 20 }, { control: 'minimize', x: 343, y: 80, r: 10 }, { control: 'close', x: 398, y: 80, r: 10 }],
+    accent: '#c77dff',
+  },
+  {
+    id: 'candy-varsity-vixen', name: 'Varsity Vixen', blurb: "A varsity shield with pom-poms, a letter V and stripes.", art: url('music-candy-varsity-vixen'), width: 570, height: 398,
+    display: { x: 158, y: 122, w: 274, h: 62, style: 'row', radius: 9 },
+    visualizer: { x: 160, y: 187, w: 270, h: 29, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 232, y: 238, r: 15 }, { control: 'play', x: 295, y: 238, r: 18 }, { control: 'next', x: 358, y: 238, r: 15 }],
+    accent: '#ff5fa8',
+  },
 ]
 
 export const CLASSIC = 'classic'

@@ -142,8 +142,8 @@ html:has(.mp-app), body:has(.mp-app) { background: transparent !important; margi
 .mp-skin.is-head-crosshair .mp-play-face, .mp-skin.is-head-blank-slate .mp-play-face { inset: 26%; background: none; box-shadow: none; filter: drop-shadow(0 0 4px var(--mp-accent)) drop-shadow(0 0 2px #000); opacity: .92; }
 
 /* Bubblegum Bloodbath pack (2026-11-28): pink LCD screens and pink play buttons to match the art. */
-.mp-skin[class*="is-bbb-"] .mp-display { background: linear-gradient(160deg, rgba(92, 8, 66, .96), rgba(30, 2, 24, .98)); border-color: rgba(255, 150, 210, .65); color: #ffd6ec; text-shadow: 0 0 6px rgba(255, 80, 180, .6); }
-.mp-skin[class*="is-bbb-"] .mp-play-face { background: radial-gradient(circle at 50% 30%, #ffe0ef, #ff5fa8 45%, #a8005a); box-shadow: inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(90,0,40,.5); filter: drop-shadow(0 1px 1px rgba(90,0,40,.5)); }
-.mp-skin[class*="is-bbb-"] .mp-viz:not(.is-behind), .mp-skin.is-head-dead-doll .mp-viz:not(.is-behind) { background: linear-gradient(rgba(60, 4, 44, .9), rgba(26, 0, 20, .94)); }
+.mp-skin[class*="is-bbb-"] .mp-display, .mp-skin[class*="is-candy-"] .mp-display { background: linear-gradient(160deg, rgba(92, 8, 66, .96), rgba(30, 2, 24, .98)); border-color: rgba(255, 150, 210, .65); color: #ffd6ec; text-shadow: 0 0 6px rgba(255, 80, 180, .6); }
+.mp-skin[class*="is-bbb-"] .mp-play-face, .mp-skin[class*="is-candy-"] .mp-play-face { background: radial-gradient(circle at 50% 30%, #ffe0ef, #ff5fa8 45%, #a8005a); box-shadow: inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(90,0,40,.5); filter: drop-shadow(0 1px 1px rgba(90,0,40,.5)); }
+.mp-skin[class*="is-bbb-"] .mp-viz:not(.is-behind), .mp-skin[class*="is-candy-"] .mp-viz:not(.is-behind), .mp-skin.is-head-dead-doll .mp-viz:not(.is-behind) { background: linear-gradient(rgba(60, 4, 44, .9), rgba(26, 0, 20, .94)); }
 .mp-skin.is-head-crosshair .mp-viz:not(.is-behind) { background: linear-gradient(rgba(24, 34, 56, .9), rgba(8, 12, 24, .94)); }
 .mp-skin.is-head-blank-slate .mp-viz:not(.is-behind) { background: linear-gradient(rgba(70, 4, 18, .9), rgba(22, 0, 6, .94)); }
