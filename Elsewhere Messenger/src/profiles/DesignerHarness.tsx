@@ -8,7 +8,7 @@ import './ProfileApp.css'
 // Never included in the app build.
 
 /** Stand-in for uploaded pictures (a 1px image keeps code blocks small, like real picture links). */
-const TINY = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const TINY = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
 
 const sample: ProfileData = {
   status: 'ok', access: 'owner', handle: 'sample', display_name: 'Sample Person', published: true, guestbook_mode: 'everyone', can_sign: false, signed_in: true,
