@@ -9,14 +9,14 @@
 
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
-<img src="https://img.shields.io/badge/VERSION-v0.2.60-C7B3F1?style=for-the-badge" alt="Version: 0.2.60">
+<img src="https://img.shields.io/badge/VERSION-v0.2.61-C7B3F1?style=for-the-badge" alt="Version: 0.2.61">
 <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_x64-ABD8F0?style=for-the-badge" alt="Platform: Windows x64">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
-[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.60) · [What's New](#-whats-new-in-v0260) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.61) · [What's New](#-whats-new-in-v0261) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 </div>
 
@@ -83,7 +83,7 @@ not every planned integration is available in the public beta.
 
 ---
 
-## 💿 what's new in v0.2.60?
+## 💿 what's new in v0.2.61?
 
 <img src="https://img.shields.io/badge/NEW-ELSEWHAERO_PROFILES-F4C4DD?style=for-the-badge" alt="Elsewhaero profiles">
 <img src="https://img.shields.io/badge/NEW-15_SKINS-ABD8F0?style=for-the-badge" alt="15 new skins">
@@ -93,7 +93,9 @@ not every planned integration is available in the public beta.
 
 a *lot* has happened since v0.2.21. ♡
 
-> **✦ fresh in v0.2.60: ⌂ Make home!** make any page your home page right from the Pages panel, imported pages now show to visitors even if your home page is empty, and **← My profile** saves your draft and takes you back to your profile ♡
+> **✦ fresh in v0.2.61: 🎧 head skins!** three Media Player skins built on Cyber's own head photos: **Dead Doll** (a pink chrome screen across the forehead, speakers on the pigtails), **Crosshair** (tap the forehead crosshair to play) and **Blank Slate** (a big screen on the dome, speaker pods at the sides) ♡
+>
+> **✦ v0.2.60: ⌂ Make home!** make any page your home page right from the Pages panel, imported pages now show to visitors even if your home page is empty, and **← My profile** saves your draft and takes you back to your profile ♡
 >
 > **✦ v0.2.59: ⇪ Import page, easy to find!** it's on your profile's top buttons, the Visual Designer's start screen and the Creative Exchange, so you can add a ready-made page (`.epage`) in one click ♡
 >
@@ -151,7 +153,7 @@ the old Winks button is now **Web Treasures**, with the Elsewhere Collection and
 
 for every detail, see the release notes:
 
-[**✧ Elsewhere Messenger v0.2.60 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.60)
+[**✧ Elsewhere Messenger v0.2.61 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.61)
 
 ---
 
@@ -159,9 +161,9 @@ for every detail, see the release notes:
 
 ### ୨୧ Windows x64
 
-**Current documented beta: v0.2.60**
+**Current documented beta: v0.2.61**
 
-[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.60/Elsewhere-Messenger_0.2.60_x64-setup.exe)
+[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.61/Elsewhere-Messenger_0.2.61_x64-setup.exe)
 
 ### ୨୧ macOS (Apple Silicon & Intel)
 

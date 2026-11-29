@@ -83,6 +83,28 @@ export const MUSIC_SKINS: MusicSkin[] = [
     ],
     accent: '#9bf05a',
   },
+  // Head skins (2026-11-28): Cyber's own head photos with the player built onto them.
+  {
+    id: 'head-dead-doll', name: 'Dead Doll', blurb: "A pink chrome screen strapped across Cyber’s forehead, with speakers on the pigtails.", art: url('music-head-dead-doll'), width: 385, height: 560,
+    display: { x: 122, y: 121, w: 149, h: 62, style: 'row', radius: 8 },
+    visualizer: { x: 124, y: 185, w: 145, h: 17, style: 'bars' },
+    hotspots: [{ control: 'shuffle', x: 127, y: 223, r: 10 }, { control: 'prev', x: 160, y: 223, r: 13 }, { control: 'play', x: 196, y: 225, r: 18 }, { control: 'next', x: 234, y: 223, r: 13 }, { control: 'repeat', x: 266, y: 223, r: 10 }, { control: 'minimize', x: 247, y: 111, r: 10 }, { control: 'close', x: 267, y: 111, r: 10 }],
+    accent: '#ff6fb2',
+  },
+  {
+    id: 'head-crosshair', name: 'Crosshair', blurb: "Tap the crosshair on the forehead to play; the temples skip tracks and the screen hangs like a pendant.", art: url('music-head-crosshair'), width: 363, height: 578,
+    display: { x: 84, y: 451, w: 196, h: 58, style: 'row', radius: 7 },
+    visualizer: { x: 86, y: 512, w: 192, h: 22, style: 'wave' },
+    hotspots: [{ control: 'play', x: 191, y: 224, r: 18 }, { control: 'prev', x: 102, y: 228, r: 12 }, { control: 'next', x: 281, y: 228, r: 12 }, { control: 'stop', x: 95, y: 553, r: 10 }, { control: 'shuffle', x: 182, y: 556, r: 10 }, { control: 'repeat', x: 269, y: 553, r: 10 }, { control: 'minimize', x: 257, y: 441, r: 10 }, { control: 'close', x: 276, y: 441, r: 10 }],
+    accent: '#bfe4ff',
+  },
+  {
+    id: 'head-blank-slate', name: 'Blank Slate', blurb: "A big screen on the dome, the crosshair is play, and speaker pods at the cheeks.", art: url('music-head-blank-slate'), width: 406, height: 540,
+    display: { x: 126, y: 54, w: 155, h: 67, style: 'row', radius: 12 },
+    visualizer: { x: 129, y: 128, w: 149, h: 34, style: 'bars' },
+    hotspots: [{ control: 'play', x: 200, y: 246, r: 32 }, { control: 'prev', x: 94, y: 236, r: 12 }, { control: 'next', x: 312, y: 236, r: 12 }, { control: 'shuffle', x: 43, y: 362, r: 10 }, { control: 'repeat', x: 363, y: 362, r: 10 }, { control: 'minimize', x: 192, y: 32, r: 10 }, { control: 'close', x: 214, y: 32, r: 10 }],
+    accent: '#ff3b5c',
+  },
 ]
 
 export const CLASSIC = 'classic'

@@ -132,3 +132,11 @@ html:has(.mp-app), body:has(.mp-app) { background: transparent !important; margi
 .mp-notice { position: relative; z-index: 25; max-width: 420px; display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border: 1px solid #9cc8f0; border-radius: 10px; background: var(--mp-pearl); box-shadow: 0 4px 12px rgba(6,36,77,.25); font-size: 12px; }
 .mp-notice button { border: 0; background: none; cursor: pointer; color: #4a6a8c; }
 @media (prefers-reduced-motion: reduce) { .mp-skin.is-playing .mp-spin, .mp-skin.is-butterfly.is-playing .mp-art { animation: none; } }
+
+/* Head skins (2026-11-28): screens and play buttons in each skin's own colors; the crosshair skins keep the
+   drawn crosshair visible, so their play button is see-through. */
+.mp-skin.is-head-dead-doll .mp-display { background: linear-gradient(160deg, rgba(150, 20, 90, .96), rgba(48, 0, 34, .98)); border-color: rgba(255, 200, 230, .8); }
+.mp-skin.is-head-dead-doll .mp-play-face { background: radial-gradient(circle at 50% 30%, #ffe0ef, #ff5fa8 45%, #a8005a); box-shadow: inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(90,0,40,.5); filter: drop-shadow(0 1px 1px rgba(90,0,40,.5)); }
+.mp-skin.is-head-crosshair .mp-display { background: linear-gradient(160deg, rgba(36, 52, 82, .96), rgba(8, 14, 28, .98)); border-color: rgba(220, 235, 255, .8); }
+.mp-skin.is-head-blank-slate .mp-display { background: linear-gradient(160deg, rgba(96, 6, 24, .96), rgba(24, 0, 8, .98)); border-color: rgba(255, 180, 190, .7); }
+.mp-skin.is-head-crosshair .mp-play-face, .mp-skin.is-head-blank-slate .mp-play-face { inset: 26%; background: none; box-shadow: none; filter: drop-shadow(0 0 4px var(--mp-accent)) drop-shadow(0 0 2px #000); opacity: .92; }
