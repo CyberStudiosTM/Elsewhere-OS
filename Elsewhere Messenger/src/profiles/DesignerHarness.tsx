@@ -22,6 +22,7 @@ export default function DesignerHarness() {
     {view
       ? <div key="view" style={{ overflow: 'auto' }} ref={el => { if (el) renderProfile(el, { ...sample, doc }, { profileHref: () => '#' }) }} />
       : <div key="edit" className="pa-body pa-designer"><Designer doc={doc} data={{ ...sample, doc }} dirty onDoc={setDoc} onSave={() => {}} onLeave={() => {}} onError={console.error}
-          pickImage={file => new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.readAsDataURL(file) })} /></div>}
+          pickImage={file => new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.readAsDataURL(file) })}
+          uploadPicture={blob => new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.readAsDataURL(blob) })} /></div>}
   </div>
 }

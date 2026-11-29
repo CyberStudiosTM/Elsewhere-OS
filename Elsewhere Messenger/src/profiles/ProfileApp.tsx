@@ -5,6 +5,7 @@ import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, blankDoc, normalizeA
 import { ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
 import { toolbarAction } from '../services/toolbarActions'
 import { uploadProfilePicture } from '../services/profileMedia'
+import { importPageFile, pickPageFile } from './pageImport'
 import { ELSEWHERE_BUDDY_PREFIX } from '../services/connectedClient'
 import Designer from './Designer'
 import HomeApp from './HomeApp'
@@ -16,6 +17,8 @@ import './ProfileApp.css'
 // Quick Customize with a live preview. Drafts never go live until you press Publish.
 
 const RECOVERY = 'elsewhere.profile.draft.v1'
+/** One page import at a time (a second click while pictures upload is ignored). */
+let importBusy = false
 const params = () => new URLSearchParams(window.location.search)
 
 /** Shrinks a picked image to a small data: URL (profiles store small pictures inline in v1). */
@@ -140,6 +143,21 @@ export default function ProfileApp() {
   }
   const open = useCallback((next: string) => { setEditing(false); setHandle(next); setData(null) }, [])
 
+  /** Import page from the profile or the Exchange: adds the page to my draft, then opens it in the Visual Designer. */
+  const importPage = useCallback(async () => {
+    if (!mine || importBusy) return
+    const file = await pickPageFile()
+    if (!file) return
+    importBusy = true
+    try {
+      const out = await importPageFile(normalizeDoc(doc), file, uploadProfilePicture, setNotice)
+      try { localStorage.setItem(RECOVERY, JSON.stringify({ handle: mine.handle, doc: out.doc })) } catch { /* full */ }
+      setDoc(out.doc); setDirty(true); setMode('designer'); setEditing(true)
+      if (handle !== mine.handle) { setHandle(mine.handle); setData(null) }
+      setNotice(`Imported “${out.name}” as a new page. Pick it in the Pages panel to check it, then publish ♡`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) } finally { importBusy = false }
+  }, [mine, doc, handle])
+
   const buttons = useMemo(() => {
     const list: { label: string; onClick: () => void; primary?: boolean }[] = []
     if (!data || data.status === 'missing') return list
@@ -148,6 +166,7 @@ export default function ProfileApp() {
       list.push({ label: '🔗 Copy link', onClick: () => { void navigator.clipboard?.writeText(profileWebUrl(data.handle!)).then(() => setNotice('Profile link copied.')) } })
       list.push({ label: '🏠 Home', onClick: () => open('~home') })
       list.push({ label: '✦ Exchange', onClick: () => open('~exchange') })
+      list.push({ label: '⇪ Import page', onClick: () => void importPage() })
       if (!editing) list.push({ label: viewAs === 'me' ? '👁 View as: me' : viewAs === 'friend' ? '👁 View as: a friend' : '👁 View as: the public',
         onClick: () => setViewAs(v => v === 'me' ? 'friend' : v === 'friend' ? 'public' : 'me') })
     } else {
@@ -156,7 +175,7 @@ export default function ProfileApp() {
       if (mine && data.handle) list.push({ label: '☆ Save', onClick: () => { void setProfileSaved(data.handle!, true).then(() => setNotice('Saved to your Home ♡'), cause => setError(cause instanceof Error ? cause.message : String(cause))) } })
     }
     return list
-  }, [data, isMine, editing, mine, open, viewAs])
+  }, [data, isMine, editing, mine, open, viewAs, importPage])
 
   const pickTopFriend = (id: string, on: boolean) => change({ topFriends: on ? [...doc.topFriends, id].slice(0, 12) : doc.topFriends.filter(f => f !== id) })
   const moveTopFriend = (id: string, step: -1 | 1) => {
@@ -193,7 +212,7 @@ export default function ProfileApp() {
       </div>
       <button type="button" className="pa-skip" onClick={() => { setDoc(blankDoc('original')); setChoosing(false) }}>Skip for now</button>
     </section></div>}
-    {handle === '~exchange' ? <div className="pa-body pa-home">{mine && <ExchangeApp me={mine.handle} draft={doc} onOpenProfile={open} onNotice={setNotice} onError={setError}
+    {handle === '~exchange' ? <div className="pa-body pa-home">{mine && <ExchangeApp me={mine.handle} draft={doc} onImportPage={() => void importPage()} onOpenProfile={open} onNotice={setNotice} onError={setError}
       onApply={(kind, pkg) => {
         // Build the new draft, keep it in the recovery slot (so nothing is lost), then open it in the Visual Designer.
         const base = normalizeDoc(doc)

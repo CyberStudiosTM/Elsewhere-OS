@@ -55,9 +55,11 @@ function ReportDialog({ target, onDone }: { target: { kind: 'resource' | 'showca
   </section></div>
 }
 
-export default function ExchangeApp({ me, draft, onApply, onOpenProfile, onNotice, onError }: {
+export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenProfile, onNotice, onError }: {
   me: string; draft: ProfileDoc
   onApply: (kind: 'layout' | 'style' | 'code', pkg: Record<string, unknown>) => void
+  /** Opens a page file (.epage) and adds it to my draft as a new page. */
+  onImportPage?: () => void
   onOpenProfile: (handle: string) => void; onNotice: (m: string) => void; onError: (m: string) => void
 }) {
   const [tab, setTab] = useState<Tab>('explore')
@@ -142,6 +144,7 @@ export default function ExchangeApp({ me, draft, onApply, onOpenProfile, onNotic
         <input value={tag} onChange={e => setTag(e.target.value)} placeholder="aesthetic tag (y2k, gothic web…)" aria-label="Tag" />
         <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort"><option value="newest">Newest</option><option value="downloads">Most downloaded</option><option value="favorites">Most loved</option><option value="alpha">A–Z</option></select>
         <button type="submit">Search</button>
+        {onImportPage && <button type="button" title="Add a page someone sent you as an Elsewhere page file (.epage) to your draft as a new page." onClick={onImportPage}>⇪ Import page file</button>}
       </form>
       <div className="ex-grid">{cards === null ? <p className="dz-tip">Loading…</p> : !cards.length ? <p className="dz-tip">Nothing here yet. Be the first to share something in Creator Desk ♡</p> : cards.map(card)}</div>
     </div>}

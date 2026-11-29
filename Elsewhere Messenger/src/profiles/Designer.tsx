@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  ACTIONS, ADAPT_MODES, ANIMATIONS, DESIGN_WIDTH, FONTS, MODULES, TRIGGERS, normalizePagePackage, renderDesignPage, slugify,
+  ACTIONS, ADAPT_MODES, ANIMATIONS, DESIGN_WIDTH, FONTS, MODULES, TRIGGERS, renderDesignPage, slugify,
   type Design, type DesignElement, type DesignPage, type DesignStyle, type ElementKind, type ModuleName, type ProfileData, type ProfileDoc,
 } from './profileRender'
 import CodeEditor from './CodeEditor'
@@ -8,7 +8,7 @@ import AlgoPanel from './AlgoPanel'
 import WidgetsStudio, { WidgetPropsForm } from './WidgetsStudio'
 import AssetManager from './AssetManager'
 import { VIBES, generateLayout, type Decoration, type GeneratorOptions, type Structure, type Vibe } from './layoutGenerator'
-import { dataUrlBlob } from '../services/profileMedia'
+import { importPageFile } from './pageImport'
 import './Designer.css'
 
 // Profile Workshop · Visual Designer: a Wix-style free-form editor. It edits doc.design; the shared renderer
@@ -355,6 +355,8 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       <button type="button" onClick={() => commit(fromLayout(doc))}><strong>Start from my profile</strong><small>Turns your current page into pieces you can move around.</small></button>
       <button type="button" onClick={() => commit({ ...design, on: true, elements: [{ id: newId(), z: 1, ...starter('heading', undefined, 40, doc.theme) }] })}><strong>Blank canvas</strong><small>Start with just a heading and build from scratch.</small></button>
       <button type="button" onClick={() => setGenerating(true)}><strong>✦ Layout Generator</strong><small>Pick a vibe and get a decorated page to make your own.</small></button>
+      <button type="button" disabled={!!importing} onClick={() => pageFile.current?.click()}><strong>{importing || '⇪ Import page'}</strong><small>Add a ready-made page from an Elsewhere page file (.epage).</small></button>
+      <input ref={pageFile} type="file" accept=".epage,application/json" hidden onChange={e => { void importPage(e.target.files?.[0]); e.target.value = '' }} />
     </div>
     {generatorDialog}
     <button type="button" className="dz-link" onClick={onLeave}>← Back to Quick Customize</button>
@@ -372,38 +374,15 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
       elements: source.map(e => ({ ...e, id: newId(), global: undefined, on: undefined })) }
     commitRoot({ ...root, on: true, pages: [...root.pages, pg] }); setPage(slug); setSelected([])
   }
-  /** Imports a page file (.epage): uploads its pictures to profile storage, then adds it as a new page
-   *  (one full-width code block) without touching any other page. */
-  async function importPage(file: File | undefined) {
+  /** Imports a page file (.epage) as a new page (see pageImport.ts). */
+  async function importPage(file: File | undefined | null) {
     if (!file || importing) return
     try {
-      const pkg = normalizePagePackage(JSON.parse(await file.text()))
-      if (!pkg) throw new Error('That isn’t an Elsewhere page file (.epage).')
-      if (root.pages.length >= 12) throw new Error('Profiles can have up to 13 pages. Delete one first.')
-      if (docRef.current.assets.length + pkg.pictures.length > 80) throw new Error(`This page has ${pkg.pictures.length} pictures and your project would go over 80. Remove some unused pictures first.`)
-      if (pkg.pictures.length && !uploadPicture) throw new Error('Sign in to Elsewhere to import pages with pictures.')
-      const taken = new Set(docRef.current.assets.map(a => a.id))
-      const added: ProfileDoc['assets'] = []
-      let { html, css, js } = pkg.code
-      for (const [i, pic] of pkg.pictures.entries()) {
-        setImporting(`Uploading pictures ${i + 1} of ${pkg.pictures.length}…`)
-        const src = await uploadPicture!(dataUrlBlob(pic.data))
-        let id = pic.id
-        while (taken.has(id)) id = newId()
-        taken.add(id)
-        if (id !== pic.id) { const re = new RegExp('asset:' + pic.id + '(?![a-z0-9])', 'g'); html = html.replace(re, 'asset:' + id); css = css.replace(re, 'asset:' + id); js = js.replace(re, 'asset:' + id) }
-        added.push({ id, name: pic.name, src, w: pic.w, h: pic.h, folder: pkg.name.slice(0, 30), tags: ['imported'], fav: false, origin: 'page file' })
-      }
-      const slugs = new Set(['home', ...root.pages.map(x => x.slug)])
-      let slug = slugify(pkg.name); while (slugs.has(slug)) slug = slug.slice(0, 26) + '-' + Math.floor(Math.random() * 90 + 10)
-      const pg: DesignPage = { id: newId(), name: pkg.name, slug, hidden: false, height: pkg.height,
-        elements: [{ id: newId(), kind: 'code', x: 0, y: 0, w: DESIGN_WIDTH, h: pkg.height, z: 1, code: { html, css, js }, style: {} }] }
+      const out = await importPageFile(docRef.current, file, uploadPicture, setImporting)
       past.current.push(docRef.current.design); future.current = []
-      docRef.current = { ...docRef.current, assets: [...docRef.current.assets, ...added], design: { ...docRef.current.design, on: true, pages: [...docRef.current.design.pages, pg] } }
-      onDoc(docRef.current); syncHistory(); setPage(slug); setSelected([])
-    } catch (cause) {
-      onError(cause instanceof SyntaxError ? 'That file isn’t a readable page file.' : cause instanceof Error ? cause.message : String(cause))
-    } finally { setImporting('') }
+      docRef.current = out.doc
+      onDoc(docRef.current); syncHistory(); setPage(out.slug); setSelected([])
+    } catch (cause) { onError(cause instanceof Error ? cause.message : String(cause)) } finally { setImporting('') }
   }
   const movePage = (slug: string, step: -1 | 1) => {
     const list = [...root.pages]; const i = list.findIndex(x => x.slug === slug); const j = i + step
