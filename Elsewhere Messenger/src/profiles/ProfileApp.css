@@ -7,7 +7,9 @@
 .pa-titlebar .pa-close { font-size: 18px; line-height: 16px; border-color: #ffe1d9; background: linear-gradient(#ffc5b9, #f75c43 33%, #db2415 65%, #a80c08); }
 .pa-banner { margin: 0; padding: 6px 12px; color: #1d5a22; background: #e9fbe2; border-bottom: 1px solid #b6e3a6; }
 .pa-banner.is-error { color: #7a1f1f; background: #fff0f0; border-bottom-color: #f0c2c2; }
-.pa-body { display: grid; grid-template-columns: 1fr; min-height: 0; }
+/* The page always sits in the last (fill-the-window) row, even when there's no notice bar above it. */
+.pa-banner { grid-row: 2; }
+.pa-body { grid-row: 3; display: grid; grid-template-columns: 1fr; min-height: 0; }
 .pa-body.is-editing { grid-template-columns: 340px minmax(0, 1fr); }
 .pa-view { min-height: 0; overflow: auto; }
 .pa-preview { min-height: 100%; }

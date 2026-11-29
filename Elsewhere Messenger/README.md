@@ -9,14 +9,14 @@
 
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
-<img src="https://img.shields.io/badge/VERSION-v0.2.57-C7B3F1?style=for-the-badge" alt="Version: 0.2.57">
+<img src="https://img.shields.io/badge/VERSION-v0.2.58-C7B3F1?style=for-the-badge" alt="Version: 0.2.58">
 <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_x64-ABD8F0?style=for-the-badge" alt="Platform: Windows x64">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
-[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.57) · [What's New](#-whats-new-in-v0257) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.58) · [What's New](#-whats-new-in-v0258) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 </div>
 
@@ -83,7 +83,7 @@ not every planned integration is available in the public beta.
 
 ---
 
-## 💿 what's new in v0.2.57?
+## 💿 what's new in v0.2.58?
 
 <img src="https://img.shields.io/badge/NEW-ELSEWHAERO_PROFILES-F4C4DD?style=for-the-badge" alt="Elsewhaero profiles">
 <img src="https://img.shields.io/badge/NEW-15_SKINS-ABD8F0?style=for-the-badge" alt="15 new skins">
@@ -93,7 +93,9 @@ not every planned integration is available in the public beta.
 
 a *lot* has happened since v0.2.21. ♡
 
-> **✦ fresh in v0.2.57: ⇪ Import page!** in the Visual Designer's Pages panel, add a whole ready-made coded page from an Elsewhere page file (`.epage`) as a **new page**, without touching your others. its pictures upload to your new **profile picture storage**, so photo-heavy pages no longer eat into your profile's size limit. code blocks can now show your **project pictures** (`asset:` links) and switch between your **pages** (`page:` links) ♡
+> **✦ fresh in v0.2.58:** the Profile, Exchange and Home windows' sky background now fills the whole window ♡
+>
+> **✦ v0.2.57: ⇪ Import page!** in the Visual Designer's Pages panel, add a whole ready-made coded page from an Elsewhere page file (`.epage`) as a **new page**, without touching your others. its pictures upload to your new **profile picture storage**, so photo-heavy pages no longer eat into your profile's size limit. code blocks can now show your **project pictures** (`asset:` links) and switch between your **pages** (`page:` links) ♡
 >
 > **✦ v0.2.56: 🎧 the Elsewhere Media Player!** one app with **Music** and **Video** modes: play your MP3s and MP4s with shuffle, repeat, a music-reactive visualizer, full screen and subtitles, wearing the five official skins (**Bubble Machine, Butterfly Frequency, DreamDisc, Liquid Radio, Glass Garden**). Make your own player skin in **SkinMapper** from a layout template ♡
 >
@@ -145,7 +147,7 @@ the old Winks button is now **Web Treasures**, with the Elsewhere Collection and
 
 for every detail, see the release notes:
 
-[**✧ Elsewhere Messenger v0.2.57 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.57)
+[**✧ Elsewhere Messenger v0.2.58 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.58)
 
 ---
 
@@ -153,9 +155,9 @@ for every detail, see the release notes:
 
 ### ୨୧ Windows x64
 
-**Current documented beta: v0.2.57**
+**Current documented beta: v0.2.58**
 
-[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.57/Elsewhere-Messenger_0.2.57_x64-setup.exe)
+[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.58/Elsewhere-Messenger_0.2.58_x64-setup.exe)
 
 ### ୨୧ macOS (Apple Silicon & Intel)
 
