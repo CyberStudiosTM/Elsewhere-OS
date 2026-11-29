@@ -85,10 +85,10 @@ export const MUSIC_SKINS: MusicSkin[] = [
   },
   // Head skins (2026-11-28): Cyber's own head photos with the player built onto them.
   {
-    id: 'head-dead-doll', name: 'Dead Doll', blurb: "A pink chrome screen strapped across Cyber’s forehead, with speakers on the pigtails.", art: url('music-head-dead-doll'), width: 385, height: 560,
-    display: { x: 122, y: 121, w: 149, h: 62, style: 'row', radius: 8 },
-    visualizer: { x: 124, y: 185, w: 145, h: 17, style: 'bars' },
-    hotspots: [{ control: 'shuffle', x: 127, y: 223, r: 10 }, { control: 'prev', x: 160, y: 223, r: 13 }, { control: 'play', x: 196, y: 225, r: 18 }, { control: 'next', x: 234, y: 223, r: 13 }, { control: 'repeat', x: 266, y: 223, r: 10 }, { control: 'minimize', x: 247, y: 111, r: 10 }, { control: 'close', x: 267, y: 111, r: 10 }],
+    id: 'head-dead-doll', name: 'Dead Doll', blurb: "A pink chrome screen set into Cyber’s forehead, with speakers on the pigtails.", art: url('music-head-dead-doll'), width: 385, height: 560,
+    display: { x: 131, y: 160, w: 131, h: 50, style: 'row', radius: 6 },
+    visualizer: { x: 133, y: 212, w: 127, h: 8, style: 'bars' },
+    hotspots: [{ control: 'shuffle', x: 138, y: 235, r: 10 }, { control: 'prev', x: 166, y: 235, r: 11 }, { control: 'play', x: 196, y: 236, r: 15 }, { control: 'next', x: 228, y: 235, r: 11 }, { control: 'repeat', x: 256, y: 235, r: 10 }, { control: 'minimize', x: 240, y: 154, r: 10 }, { control: 'close', x: 256, y: 154, r: 10 }],
     accent: '#ff6fb2',
   },
   {
@@ -104,6 +104,44 @@ export const MUSIC_SKINS: MusicSkin[] = [
     visualizer: { x: 129, y: 128, w: 149, h: 34, style: 'bars' },
     hotspots: [{ control: 'play', x: 200, y: 246, r: 32 }, { control: 'prev', x: 94, y: 236, r: 12 }, { control: 'next', x: 312, y: 236, r: 12 }, { control: 'shuffle', x: 43, y: 362, r: 10 }, { control: 'repeat', x: 363, y: 362, r: 10 }, { control: 'minimize', x: 192, y: 32, r: 10 }, { control: 'close', x: 214, y: 32, r: 10 }],
     accent: '#ff3b5c',
+  },
+  // Bubblegum Bloodbath pack (2026-11-28): cut from Cyber's approved skin-pack board.
+  {
+    id: 'bbb-dead-doll-exe', name: 'Dead Doll.exe', blurb: "Cyber’s head with a pink screen visor, chrome speakers and dangling cross and heart charms.", art: url('music-bbb-dead-doll-exe'), width: 474, height: 470,
+    display: { x: 135, y: 133, w: 204, h: 57, style: 'row', radius: 5 },
+    visualizer: { x: 137, y: 193, w: 200, h: 21, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 160, y: 245, r: 16 }, { control: 'play', x: 210, y: 245, r: 18 }, { control: 'next', x: 256, y: 245, r: 16 }, { control: 'shuffle', x: 302, y: 245, r: 15 }, { control: 'minimize', x: 283, y: 113, r: 9 }, { control: 'close', x: 330, y: 113, r: 9 }],
+    accent: '#ff5fa8',
+  },
+  {
+    id: 'bbb-bubblegum-butcher', name: 'Bubblegum Butcher', blurb: "A glossy bubblegum bubble dripping pink, with a razor blade and a cherry.", art: url('music-bbb-bubblegum-butcher'), width: 444, height: 448,
+    display: { x: 107, y: 131, w: 234, h: 61, style: 'row', radius: 13 },
+    visualizer: { x: 109, y: 195, w: 230, h: 35, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 120, y: 287, r: 20 }, { control: 'play', x: 174, y: 287, r: 24 }, { control: 'next', x: 229, y: 287, r: 20 }, { control: 'shuffle', x: 279, y: 287, r: 18 }, { control: 'repeat', x: 327, y: 287, r: 18 }],
+    volume: { x: 120, y: 334, w: 190 },
+    accent: '#ff7ac4',
+  },
+  {
+    id: 'bbb-bloodbath-bootleg', name: 'Bloodbath Bootleg', blurb: "A battered bootleg deck with a chained heart, a skull charm and a BBBB sticker.", art: url('music-bbb-bloodbath-bootleg'), width: 499, height: 344,
+    display: { x: 128, y: 94, w: 299, h: 54, style: 'row', radius: 5 },
+    visualizer: { x: 130, y: 151, w: 295, h: 38, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 172, y: 228, r: 20 }, { control: 'play', x: 242, y: 228, r: 22 }, { control: 'next', x: 312, y: 228, r: 20 }, { control: 'stop', x: 382, y: 228, r: 20 }, { control: 'minimize', x: 375, y: 59, r: 9 }, { control: 'close', x: 422, y: 59, r: 9 }],
+    accent: '#e05bd8',
+  },
+  {
+    id: 'bbb-lipgloss-overkill', name: 'Lipgloss Overkill', blurb: "A cracked makeup compact with glitter pans, heart buttons and a lipgloss wand.", art: url('music-bbb-lipgloss-overkill'), width: 454, height: 398,
+    display: { x: 111, y: 172, w: 233, h: 54, style: 'row', radius: 7 },
+    visualizer: { x: 113, y: 229, w: 229, h: 25, style: 'wave' },
+    hotspots: [{ control: 'prev', x: 138, y: 294, r: 22 }, { control: 'play', x: 227, y: 294, r: 28 }, { control: 'next', x: 315, y: 294, r: 22 }],
+    accent: '#ff6fb2',
+  },
+  {
+    id: 'bbb-freak-frequency', name: 'Freak Frequency', blurb: "A spiked chrome boombox with fishnet speakers, a spinning disc and a Rated F sticker.", art: url('music-bbb-freak-frequency'), width: 534, height: 329,
+    display: { x: 278, y: 73, w: 219, h: 60, style: 'row', radius: 7 },
+    visualizer: { x: 280, y: 136, w: 215, h: 32, style: 'bars' },
+    hotspots: [{ control: 'prev', x: 309, y: 204, r: 18 }, { control: 'play', x: 384, y: 204, r: 22 }, { control: 'next', x: 459, y: 204, r: 18 }],
+    spin: { x: 152, y: 144, rx: 96, ry: 96 },
+    accent: '#ff4fd8',
   },
 ]
 
