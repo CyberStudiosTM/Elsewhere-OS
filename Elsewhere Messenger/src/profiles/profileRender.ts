@@ -101,6 +101,8 @@ export type ProfileData = {
   can_sign?: boolean
   bulletins?: { id: string; body: string; created_at: string }[]
   card?: { message?: string }
+  /** Studio profile only: which page skin colors the top bar (set by withStudioPages). */
+  studioSkin?: string
   signed_in?: boolean
 }
 export type ProfileActions = {
@@ -131,7 +133,7 @@ export type WebringNav = { status: 'ok' | 'missing'; name?: string; members?: nu
 export type PollData = { status: 'ok' | 'missing'; question?: string; options?: string[]; counts?: Record<string, number>; mine?: number | null; can_vote?: boolean }
 
 export const FONTS = ['Tahoma', 'Verdana', 'Trebuchet MS', 'Georgia', 'Courier New', 'Comic Sans MS', 'Segoe UI', 'Lucida Console', 'Arial']
-export const PATTERNS = ['elsewhaero', 'none', 'stars', 'hearts', 'grid', 'dots', 'checker', 'stripes', 'sparkles']
+export const PATTERNS = ['elsewhaero', 'none', 'stars', 'hearts', 'grid', 'dots', 'checker', 'stripes', 'sparkles', 'halftone', 'phosphor', 'steel', 'graveyard']
 export const INTEREST_LABELS = ['General', 'Music', 'Movies', 'Television', 'Books', 'Games', 'Heroes']
 
 export const LAYOUT_DEFAULTS: Record<ProfileDoc['layout'], ProfileTheme> = {
@@ -767,7 +769,22 @@ export function renderDesignPage(host: HTMLElement, data: ProfileData, actions: 
 // and pages the profile already has with the same name are left alone.
 export const STUDIO_PROFILE = 'cyberthreed'
 export const STUDIO_PAGE_PICTURES = 'https://cyberthreed.github.io/CyberStudios/elsewhere/studio-pages/'
-export function withStudioPages(data: ProfileData): ProfileData {
+// Each studio page brings its own background and top-bar colors, matched to that page's design.
+const STUDIO_SKINS: Record<string, { bg: string; pattern: string; accent: string; ink: string; rail: string }> = {
+  home: { bg: '#050605', pattern: 'steel', accent: '#6ff0f2', ink: '#d8e8d0', rail: 'steel' },
+  cover: { bg: '#050605', pattern: 'steel', accent: '#6ff0f2', ink: '#d8e8d0', rail: 'steel' },
+  bubblegum: { bg: '#12060c', pattern: 'halftone', accent: '#ff2d8a', ink: '#ffe6f1', rail: 'pink' },
+  'issue-one': { bg: '#1a0a14', pattern: 'halftone', accent: '#ff2e93', ink: '#f6efe2', rail: 'pink' },
+  transmit: { bg: '#020502', pattern: 'phosphor', accent: '#9df07a', ink: '#d9ffcc', rail: 'phosphor' },
+  shrine: { bg: '#050505', pattern: 'graveyard', accent: '#ff6a7f', ink: '#c8ffe0', rail: 'graveyard' },
+  'about-me': { bg: '#b88ea4', pattern: 'none', accent: '#ff5fa8', ink: '#2a0a18', rail: 'pink' },
+  tv: { bg: '#1a0000', pattern: 'none', accent: '#ff2a2a', ink: '#ffe0e0', rail: 'red' },
+  otherworld: { bg: '#0b0906', pattern: 'none', accent: '#c9a46a', ink: '#efe2c8', rail: 'sepia' },
+  diary: { bg: '#120709', pattern: 'none', accent: '#c44a5e', ink: '#f3e4e6', rail: 'burgundy' },
+  scene: { bg: '#000000', pattern: 'none', accent: '#ff2e93', ink: '#f6efe2', rail: 'neon' },
+  leopard: { bg: '#1a0f06', pattern: 'none', accent: '#ff5fa8', ink: '#f6efe2', rail: 'pink' },
+}
+export function withStudioPages(data: ProfileData, page = 'home'): ProfileData {
   if (data.status !== 'ok' || String(data.handle || '').toLowerCase() !== STUDIO_PROFILE) return data
   const doc = normalizeDoc(data.doc)
   const design = doc.design
@@ -796,13 +813,17 @@ export function withStudioPages(data: ProfileData): ProfileData {
   for (const pg of rest) if (!pages.some(x => x.slug === pg.slug)) pages.push({ id: 'studio-' + pg.slug, name: pg.name, slug: pg.slug, hidden: false, height: pg.height, elements: [codeElement(pg)] })
   const studioDesign: Design = { ...design, on: true, adapt: 'scale', homeName: cover.name, height: cover.height,
     elements: [...design.elements.filter(e => e.global), codeElement(cover)], pages }
-  return { ...data, doc: { ...doc, assets, design: studioDesign } }
+  // Pages Cyber made keep the profile's own look; the studio pages wear their own colors.
+  const skin = STUDIO_SKINS[page]
+  const theme = skin ? { ...doc.theme, bg: skin.bg, pattern: skin.pattern, accent: skin.accent, ink: skin.ink } : doc.theme
+  return { ...data, studioSkin: skin?.rail, doc: { ...doc, theme, assets, design: studioDesign } }
 }
 
 export function renderProfile(host: HTMLElement, data: ProfileData, actions: ProfileActions) {
-  data = withStudioPages(data)
+  data = withStudioPages(data, actions.page)
   host.replaceChildren()
   host.classList.add('ep-host')
+  if (data.studioSkin) host.dataset.studioSkin = data.studioSkin; else delete host.dataset.studioSkin
   if (data.status === 'missing') { host.append(h('div', { class: 'ep-state' }, h('h1', {}, 'Profile not found'), h('p', {}, 'This profile doesn’t exist or isn’t available.'))); return }
   host.append(rail(data, actions))
   if (data.status === 'locked') {

@@ -17,6 +17,12 @@ describe('hardcoded studio pages', () => {
     expect(doc.design.elements.some(e => e.kind === 'code')).toBe(true)
     expect(doc.design.pages.map(p => p.slug)).toEqual(expect.arrayContaining(['bubblegum', 'transmit', 'shrine']))
   })
+  it('darkens the background behind Issue One only', () => {
+    expect(normalizeDoc(withStudioPages(profile('cyberthreed'), 'issue-one').doc).theme.pattern).toBe('halftone')
+    expect(normalizeDoc(withStudioPages(profile('cyberthreed'), 'transmit').doc).theme.pattern).toBe('phosphor')
+    expect(withStudioPages(profile('cyberthreed'), 'bubblegum').studioSkin).toBe('pink')
+    expect(withStudioPages(profile('cyberthreed'), 'my-home').studioSkin).toBeUndefined()
+  })
   it('points every picture at the website copy', () => {
     const doc = normalizeDoc(withStudioPages(profile('cyberthreed')).doc)
     const ids = new Set(STUDIO_PAGES.flatMap(p => p.pictures.map(x => x.id)))

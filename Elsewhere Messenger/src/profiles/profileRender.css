@@ -17,6 +17,7 @@
 .ep-pattern-stars { background-image: radial-gradient(circle at 20% 30%, #ffffffaa 0 1.5px, transparent 2px), radial-gradient(circle at 70% 60%, #ffffff88 0 1px, transparent 1.5px), radial-gradient(circle at 45% 85%, #ffffff99 0 1.2px, transparent 1.8px); background-size: 90px 90px, 130px 130px, 70px 70px; }
 .ep-pattern-hearts { background-image: radial-gradient(circle at 30% 30%, #ffffff55 0 4px, transparent 4.5px), radial-gradient(circle at 70% 30%, #ffffff55 0 4px, transparent 4.5px); background-size: 40px 40px; }
 .ep-pattern-grid { background-image: linear-gradient(#ffffff40 1px, transparent 1px), linear-gradient(90deg, #ffffff40 1px, transparent 1px); background-size: 22px 22px; }
+.ep-pattern-halftone { background-image: radial-gradient(circle, #ff2e9340 0 1.4px, transparent 1.8px), radial-gradient(circle at 50% 40%, #3a0d2a, transparent 75%); background-size: 9px 9px, 100% 100%; background-attachment: scroll, fixed; }
 .ep-pattern-dots { background-image: radial-gradient(#ffffff66 1.6px, transparent 2px); background-size: 18px 18px; }
 .ep-pattern-checker { background-image: conic-gradient(#ffffff33 25%, transparent 0 50%, #ffffff33 0 75%, transparent 0); background-size: 32px 32px; }
 .ep-pattern-stripes { background-image: repeating-linear-gradient(45deg, #ffffff30 0 10px, transparent 10px 20px); }
@@ -175,7 +176,7 @@
   .ep-hide-mobile { display: none !important; }
   .ep-el-nav { height: auto; }
 }
-.ep-scale-frame { width: 100%; overflow: hidden; }
+.ep-scale-frame { width: 100%; max-width: 960px; margin: 0 auto; overflow: hidden; }
 .ep-scale-frame > .ep-canvas { transform-origin: 0 0; margin: 0; }
 .ep-start-hidden { display: none; }
 .ep-el[hidden] { display: none !important; }
@@ -204,3 +205,27 @@
 .ep-webring-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .ep-webring-nav a { color: var(--ep-accent); font-weight: bold; }
 .ep-webring-off { opacity: .5; }
+
+/* Studio profile (@cyberthreed): the top bar and background follow each campaign page. */
+.ep-pattern-phosphor { background-image: repeating-linear-gradient(0deg, #9df07a14 0 1px, transparent 1px 4px), radial-gradient(circle at 50% 40%, #0f2a0c, transparent 75%); background-attachment: scroll, fixed; }
+.ep-pattern-steel { background-image: radial-gradient(circle, #6ff0f222 0 1px, transparent 1.5px), radial-gradient(circle at 50% 35%, #1a2630, transparent 75%); background-size: 6px 6px, 100% 100%; background-attachment: scroll, fixed; }
+.ep-pattern-graveyard { background-image: radial-gradient(circle, #c8ffe014 0 1.2px, transparent 1.6px), radial-gradient(circle at 50% 30%, #1d2421, transparent 75%); background-size: 12px 12px, 100% 100%; background-attachment: scroll, fixed; }
+.ep-host[data-studio-skin] .ep-rail { box-shadow: inset 0 1px 0 #ffffff55, 0 2px 10px #0008; border-bottom: 1px solid #000; }
+.ep-host[data-studio-skin] .ep-rail-actions button { border-color: #ffffff66; text-shadow: 0 1px #0008; }
+.ep-host[data-studio-skin=pink] .ep-rail { background: linear-gradient(180deg, #ffb3dd 0%, #f0479f 46%, #cc137a 54%, #ef5aa8 100%); text-shadow: 0 1px 2px #5c0634; }
+.ep-host[data-studio-skin=pink] .ep-rail-actions button.is-primary { border-color: #ffe0f1; background: linear-gradient(#ffe0f1 0%, #ff8fcf 50%, #e8459f 100%); color: #5c0634; text-shadow: none; }
+.ep-host[data-studio-skin=steel] .ep-rail { background: linear-gradient(180deg, #8a9099 0%, #3a3f46 46%, #15181c 54%, #2c3138 100%); color: #e9ebef; }
+.ep-host[data-studio-skin=steel] .ep-rail-actions button.is-primary { border-color: #b9fbfc; background: linear-gradient(#c9fdfe 0%, #6ff0f2 50%, #1fa7b0 100%); color: #04282b; text-shadow: none; }
+.ep-host[data-studio-skin=phosphor] .ep-rail { background: linear-gradient(180deg, #2f5a26 0%, #13290f 46%, #071206 54%, #12260e 100%); color: #9df07a; text-shadow: 0 0 6px #3cff2a88; }
+.ep-host[data-studio-skin=phosphor] .ep-rail-actions button { color: #d9ffcc; }
+.ep-host[data-studio-skin=phosphor] .ep-rail-actions button.is-primary { border-color: #d9ffcc; background: linear-gradient(#d9ffcc 0%, #9df07a 50%, #3c8f2a 100%); color: #072006; text-shadow: none; }
+.ep-host[data-studio-skin=graveyard] .ep-rail { background: linear-gradient(180deg, #4a4f4c 0%, #222624 46%, #0a0c0b 54%, #1b1f1d 100%); color: #c8ffe0; }
+.ep-host[data-studio-skin=graveyard] .ep-rail-actions button.is-primary { border-color: #ffc2cb; background: linear-gradient(#ffc2cb 0%, #ff6a7f 50%, #b8283e 100%); color: #2a0008; text-shadow: none; }
+.ep-host[data-studio-skin=red] .ep-rail { background: linear-gradient(180deg, #ff5a5a 0%, #b30000 46%, #5c0000 54%, #8f0a0a 100%); text-shadow: 0 1px 2px #2a0000; }
+.ep-host[data-studio-skin=red] .ep-rail-actions button.is-primary { border-color: #ffd0d0; background: linear-gradient(#ffe0e0 0%, #ff6a6a 50%, #b30000 100%); color: #2a0000; text-shadow: none; }
+.ep-host[data-studio-skin=sepia] .ep-rail { background: linear-gradient(180deg, #8a7458 0%, #4a3c2a 46%, #241c12 54%, #3a2f20 100%); color: #efe2c8; }
+.ep-host[data-studio-skin=sepia] .ep-rail-actions button.is-primary { border-color: #f3e3c3; background: linear-gradient(#f3e3c3 0%, #c9a46a 50%, #7a5a2a 100%); color: #241c12; text-shadow: none; }
+.ep-host[data-studio-skin=burgundy] .ep-rail { background: linear-gradient(180deg, #a14b5b 0%, #5e1a28 46%, #2e0910 54%, #4a1420 100%); color: #f3e4e6; }
+.ep-host[data-studio-skin=burgundy] .ep-rail-actions button.is-primary { border-color: #f6d4da; background: linear-gradient(#f6d4da 0%, #c44a5e 50%, #6e1a2a 100%); color: #2e0910; text-shadow: none; }
+.ep-host[data-studio-skin=neon] .ep-rail { background: linear-gradient(180deg, #2a2a2a 0%, #111 46%, #000 54%, #141414 100%); color: #ff5fb0; border-bottom: 2px solid #b6f01e; text-shadow: 0 0 6px #ff2e9388; }
+.ep-host[data-studio-skin=neon] .ep-rail-actions button.is-primary { border-color: #e9ff9e; background: linear-gradient(#e9ff9e 0%, #b6f01e 50%, #7cc000 100%); color: #12160a; text-shadow: none; }

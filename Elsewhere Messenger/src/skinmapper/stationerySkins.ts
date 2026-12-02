@@ -294,7 +294,7 @@ export const STARTER_SKINS: Record<string, StarterSkin> = {
   ], theme: skin({
     title: gloss('#fff0f4', '#ffcbda', '#ffa9c1', '#ffdfe8'), titleText: '#6b4a3a',
     main: '#ff8fb0', soft: '#ffd2df', cream: '#fff8ef', choco: '#6b4a3a', chocoText: '#fff8ef', accent: '#c22e4a',
-    font: 'Comic Sans MS', contacts: 'assets/textures/marshmallow-polka.png', transcript: 'assets/textures/marshmallow-dots.png',
+    font: 'Trebuchet MS', contacts: 'assets/textures/marshmallow-polka.png', transcript: 'assets/textures/marshmallow-dots.png',
     rowSelected: '#ffd2df', rowHover: '#ffe8ef', buttonRadius: '16px', buttonBorder: '#ff8fb0', buttonBorderWidth: '2px',
     bubbleRadius: '20px', groupRadius: '14px', sendHover: '#a8304c',
   }) },
@@ -347,7 +347,7 @@ export const STARTER_SKINS: Record<string, StarterSkin> = {
       { title: '#e6c6cc', soft: '#efe1dd', paper: '#fbf3e7', choco: '#714e54', accent: '#c780a3', font: 'Verdana' },
       { kind: 'grid', base: '#fbf3e7', ink: '#f0dcdc', size: 18 }, { kind: 'grid', base: '#fff9f5', ink: '#f3e4e2', size: 22 }),
     softEntry('Puffy Bunny Sticker Sheet', 'Neapolitan', 'puffy-bunny-sticker-sheet',
-      { title: '#f3c4d5', soft: '#f6dfe7', paper: '#fff7e9', choco: '#5e3e37', accent: '#db8fa9', font: 'Comic Sans MS' },
+      { title: '#f3c4d5', soft: '#f6dfe7', paper: '#fff7e9', choco: '#5e3e37', accent: '#db8fa9', font: 'Trebuchet MS' },
       { kind: 'polka', base: '#fff7e9', ink: '#f8dbe4' }, { kind: 'polka', base: '#fff0f3', ink: '#fbe3ea' }),
     softEntry('Mint Envelope Seal', 'Mint Choco', 'mint-envelope-seal',
       { title: '#b8e8d9', soft: '#dcefe8', paper: '#f7fff3', choco: '#59473f', accent: '#569e90', font: 'Trebuchet MS' },
