@@ -8,10 +8,11 @@ import type { PatternKind } from './patterns'
 // the close button and the toast. Mascot and motif art plugs into the decoration slots once drawn.
 
 export type StarterPattern = { path: string; kind: PatternKind; base: string; ink: string; size?: number }
-export type SkinFamily = 'Neapolitan' | 'Mint Choco' | 'Frutiger Evil' | 'Windows 7' | 'Elsewhaero Signature'
+export type SkinFamily = 'Neapolitan' | 'Mint Choco' | 'Frutiger Evil' | 'Windows 7' | 'Elsewhaero Signature' | 'Deadly Good'
 export type StarterSkin = { label: string; family: SkinFamily; theme: SkinTheme; patterns: StarterPattern[] }
 /** Official collections, in menu order. Every verified skin belongs to one. */
 export const SKIN_FAMILIES: { family: SkinFamily; name: string }[] = [
+  { family: 'Deadly Good', name: 'Deadly Good Connections' },
   { family: 'Neapolitan', name: 'Neapolitan Dream' },
   { family: 'Mint Choco', name: 'Mint Choco Diary' },
   { family: 'Frutiger Evil', name: 'Frutiger Evil' },
@@ -207,6 +208,62 @@ const darkEntry = (id: string, label: string, p: DarkPalette): [string, StarterS
 const gloss = (top: string, mid: string, deep: string, bottom: string) => `linear-gradient(to bottom, ${top} 0%, ${mid} 45%, ${deep} 55%, ${bottom} 100%)`
 const shadow = (color: string) => `0px 1px 0px ${color}`
 
+// Deadly Good Connections (the Elsewhere Messenger magazine spread, 2026-11-29): 2000s glossy
+// title bars, patterned panels (leopard, hearts, sparkles, checker), a glossy group band and Send.
+type Y2kPalette = {
+  glass: [string, string, string, string]; titleText: string; titleShadow: string; frame: string; panel: string; row: string; menu: string
+  band: [string, string, string, string]; bandText: string; ink: string; muted: string; name: string
+  send: [string, string, string, string]; sendText: string; close: string; field: string; font: string; glow: string
+  contacts: Omit<StarterPattern, 'path'>; transcript: Omit<StarterPattern, 'path'>; header: Omit<StarterPattern, 'path'>
+  /** Unread badge colors, when the Send colors don't read well as a small badge. */
+  badge?: [string, string]
+}
+function y2kEntry(id: string, label: string, p: Y2kPalette): [string, StarterSkin] {
+  const c = `assets/textures/${id}-contacts.png`, t = `assets/textures/${id}-transcript.png`, h = `assets/textures/${id}-header.png`
+  const glass = gloss(...p.glass), band = gloss(...p.band), send = gloss(...p.send)
+  const field = { background: p.field, borderColor: p.frame, borderRadius: '3px', textColor: p.ink }
+  const box = { background: p.panel, borderColor: p.frame, borderRadius: '3px' }
+  const slots: SkinTheme['slots'] = {
+    'window.frame': { active: { background: p.panel, borderColor: p.frame, borderWidth: '2px', borderRadius: '8px', shadow: `0px 0px 10px ${p.glow}` } },
+    'window.titlebar': { normal: { background: glass, textColor: p.titleText, textShadow: p.titleShadow }, active: { background: glass, textColor: p.titleText, textShadow: p.titleShadow } },
+    'window.titlebar.text': { normal: { background: 'transparent', textColor: p.titleText, fontWeight: '700' } },
+    'window.controls.minimize': { normal: box, hover: { background: p.row } },
+    'window.controls.close': { normal: { background: p.close, borderColor: p.frame, borderRadius: '3px' } },
+    'menu.bar': { normal: { background: p.menu, textColor: p.ink } },
+    'menu.dropdown': { normal: { background: p.panel, borderColor: p.frame, textColor: p.ink } },
+    'menu.item': { normal: { background: 'transparent', textColor: p.ink }, hover: { background: p.row, textColor: p.ink } },
+    'buddy.profile': { normal: { background: p.row, backgroundImage: tile(h), borderColor: p.frame, borderRadius: '6px' } },
+    'buddy.profile.avatar': { normal: { borderColor: p.frame, borderWidth: '2px', borderRadius: '4px' } },
+    'buddy.profile.name': { normal: { background: 'transparent', textColor: p.name, fontWeight: '700' } },
+    'buddy.profile.status': { normal: { background: 'transparent', textColor: p.muted } },
+    'buddy.toolbar': { normal: { background: p.menu } },
+    'buddy.toolbar.button': { normal: { background: p.panel, borderColor: p.frame, borderWidth: '1px', borderRadius: '4px' }, hover: { background: p.row } },
+    'buddy.services': { normal: { background: p.menu } },
+    'buddy.services.button': { normal: { background: p.panel, borderColor: p.frame, textColor: p.ink, borderRadius: '4px' }, selected: { background: band, textColor: p.bandText } },
+    'buddy.contacts': { normal: { backgroundImage: tile(c), borderColor: p.frame, borderRadius: '4px' } },
+    'buddy.group.heading': { normal: { background: band, textColor: p.bandText, borderRadius: '3px', textShadow: '0px 1px 1px #00000066' } },
+    'buddy.contact.row': { normal: { background: 'transparent', textColor: p.ink, mutedTextColor: p.muted }, selected: { background: p.row }, hover: { background: p.row } },
+    'buddy.contact.unread': { normal: { background: p.badge?.[0] ?? p.send[2], textColor: p.badge?.[1] ?? p.sendText, borderRadius: '10px' } },
+    'chat.toolbar': { normal: { background: p.menu } },
+    'chat.transcript': { normal: { backgroundImage: tile(t), borderColor: p.frame, borderRadius: '4px', textColor: p.ink } },
+    'chat.message.own': { normal: { background: p.row, borderColor: p.frame, borderRadius: '6px', textColor: p.ink } },
+    'chat.message.incoming': { normal: { background: p.field, borderColor: p.frame, borderRadius: '6px', textColor: p.ink } },
+    'chat.notice': { normal: { background: p.row, borderColor: p.frame, textColor: p.ink } },
+    'chat.composer': { normal: field },
+    'chat.send': { normal: { background: send, borderColor: p.frame, borderRadius: '4px', textColor: p.sendText, fontWeight: '700' }, hover: { background: gloss(p.send[1], p.send[0], p.send[3], p.send[1]), textColor: p.sendText } },
+    'signin.header': { normal: { background: p.row, textColor: p.ink } },
+    'signin.field': { normal: field },
+    'signin.button': { normal: { background: send, borderColor: p.frame, borderRadius: '6px', textColor: p.sendText } },
+    'signin.error': { normal: { background: 'transparent', textColor: p.close } },
+    'dialog.frame': { normal: { background: p.panel, borderColor: p.frame, textColor: p.ink } },
+    'dialog.button': { normal: { background: send, borderColor: p.frame, textColor: p.sendText } },
+    'nudge.banner': { normal: { background: p.row, borderColor: p.frame, textColor: p.ink } },
+    'toast.frame': { normal: { background: p.panel, borderColor: p.frame, borderRadius: '8px', textColor: p.ink } },
+  }
+  return [id, { label, family: 'Deadly Good', patterns: [{ path: c, ...p.contacts }, { path: t, ...p.transcript }, { path: h, ...p.header }],
+    theme: { tokens: { fontFamily: p.font, textColor: p.ink }, transcript: 'bubble', slots } }]
+}
+
 export const STARTER_SKINS: Record<string, StarterSkin> = {
   // Strawberry milk, vanilla memo sheets, a chocolate pen and tiny warm-red accents.
   'strawberry-letter-club': { label: 'Strawberry Letter Club', family: 'Neapolitan', patterns: [
@@ -348,5 +405,32 @@ export const STARTER_SKINS: Record<string, StarterSkin> = {
     glassEntry('Elsewhaero Signature', 'halolink', 'HaloLink', { glass: ['#f2f7fc', '#c4d8ef', '#8fb0d6', '#d3e3f4'], titleText: '#0e2747', titleShadow: white, frame: '#7f9fc6', panel: '#f6f9fd', row: '#e1ebf7', heading: '#dcf0cf', headingText: '#24511a', ink: '#0e2747', muted: '#4a5f80', send: ['#ecffd9', '#9be65e', '#55b324', '#b6ef85'], sendText: '#173d05', close: '#e0452f', font: 'Segoe UI' }),
     glassEntry('Elsewhaero Signature', 'butterfly-dock', 'Butterfly Dock', { glass: ['#ecfffa', '#a9eedd', '#4fc7aa', '#c2f3e6'], titleText: '#063b30', titleShadow: white, frame: '#4fc7aa', panel: '#f3fffc', row: '#dbf6ee', heading: '#c9ecff', headingText: '#063f5c', ink: '#063b30', muted: '#3e6a5f', send: ['#e3f3ff', '#8cc8f5', '#2f86d6', '#a9d6f8'], sendText: '#062a4f', close: '#e0452f', font: 'Segoe UI' }),
     glassEntry('Elsewhaero Signature', 'dreambeacon', 'DreamBeacon', { glass: ['#6d86f0', '#3654d8', '#1d34a8', '#3a56cc'], titleText: '#ffffff', titleShadow: deep('#0c1a5c'), frame: '#24409e', panel: '#f3f6ff', row: '#dfe6ff', heading: '#1f3a9a', headingText: '#ffe7a3', ink: '#0f1a45', muted: '#4a5788', send: ['#fff4c9', '#ffd66b', '#e0a816', '#ffe08f'], sendText: '#3d2a00', close: '#e0452f', font: 'Segoe UI' }),
+  ]),
+  ...Object.fromEntries([
+    // Bubblegum Bloodbath: hot-pink XP gloss, pale bubblegum panels, a magenta buddy band, tiny hearts.
+    y2kEntry('bubblegum-bloodbath', 'Bubblegum Bloodbath', { glass: ['#ffb3dd', '#f0479f', '#cc137a', '#ef5aa8'], titleText: '#ffffff', titleShadow: deep('#5c0634'), frame: '#a3105f', panel: '#ffe1f0', row: '#ffc2e1', menu: '#ffd3ea',
+      band: ['#f78cc6', '#d8248a', '#a80d63', '#c9207f'], bandText: '#ffffff', ink: '#3d0624', muted: '#8a3f66', name: '#5c0634',
+      send: ['#ffe0f1', '#ff8fcf', '#e8459f', '#ffadd9'], sendText: '#5c0634', close: '#e0218a', field: '#fff6fb', font: 'Tahoma', glow: '#ff3fa066', badge: ['#a80d63', '#ffffff'],
+      contacts: { kind: 'hearts', base: '#fff0f7', ink: '#ffb0d6', size: 34 }, transcript: { kind: 'hearts', base: '#fff6fb', ink: '#ffd0e6', size: 40 }, header: { kind: 'leopard', base: '#ffc6e2', ink: '#c2187a', size: 48 } }),
+    // Chrome Nightmare: liquid-chrome title bars on black glass, hot pink rims and a pink Send.
+    y2kEntry('chrome-nightmare', 'Chrome Nightmare', { glass: ['#ffffff', '#c9cdd6', '#7d8494', '#d9dde5'], titleText: '#141418', titleShadow: white, frame: '#8c93a3', panel: '#1a1a20', row: '#3a2133', menu: '#24242c',
+      band: ['#f2f3f6', '#b7bcc7', '#6f7686', '#c5c9d2'], bandText: '#141418', ink: '#f4f1f6', muted: '#b8a9c2', name: '#ff7ac4',
+      send: ['#ffb3dd', '#f0479f', '#cc137a', '#ef5aa8'], sendText: '#ffffff', close: '#e0218a', field: '#101014', font: 'Tahoma', glow: '#ff4fb266',
+      contacts: { kind: 'checker', base: '#16161b', ink: '#22222a', size: 28 }, transcript: { kind: 'sparkle', base: '#121216', ink: '#3a3a46', size: 56 }, header: { kind: 'checker', base: '#2a2a32', ink: '#454552', size: 20 } }),
+    // MySpace Angel: baby-blue gloss, cloud-white panels, sparkles and soft pink names.
+    y2kEntry('myspace-angel', 'MySpace Angel', { glass: ['#eaf6ff', '#a8d6ff', '#5aa6ec', '#bfe1ff'], titleText: '#ffffff', titleShadow: deep('#1f4f86'), frame: '#6fa8dc', panel: '#f5faff', row: '#ffe0ef', menu: '#e3f1ff',
+      band: ['#ffd9ec', '#ff9ccb', '#f06aa8', '#ffb3d6'], bandText: '#ffffff', ink: '#1d2c4a', muted: '#5f7396', name: '#d4407f',
+      send: ['#eaf6ff', '#9ccfff', '#4f9ee8', '#b6dcff'], sendText: '#0d2a52', close: '#f06aa8', field: '#ffffff', font: 'Verdana', glow: '#8ec8ff66',
+      contacts: { kind: 'sparkle', base: '#f5faff', ink: '#bcdcff', size: 44 }, transcript: { kind: 'sparkle', base: '#fbfdff', ink: '#ffd0e6', size: 56 }, header: { kind: 'polka', base: '#d8ecff', ink: '#ffffff', size: 24 } }),
+    // Toxic Lolita: black and acid lime, with a bubblegum-pink band.
+    y2kEntry('toxic-lolita', 'Toxic Lolita', { glass: ['#e9ff9e', '#b6f01e', '#7cc000', '#c6f54a'], titleText: '#12160a', titleShadow: deep('#f4ffcf'), frame: '#7cc000', panel: '#121410', row: '#3a1530', menu: '#1b1e14',
+      band: ['#ffb3dd', '#f0479f', '#cc137a', '#ef5aa8'], bandText: '#ffffff', ink: '#efffd0', muted: '#a8c27a', name: '#c6f54a',
+      send: ['#e9ff9e', '#b6f01e', '#7cc000', '#c6f54a'], sendText: '#12160a', close: '#ff3fa0', field: '#0b0d08', font: 'Tahoma', glow: '#b6f01e55',
+      contacts: { kind: 'checker', base: '#0f110c', ink: '#1d2214', size: 24 }, transcript: { kind: 'hearts', base: '#0d0f0a', ink: '#2b3a12', size: 40 }, header: { kind: 'leopard', base: '#1a1f10', ink: '#b6f01e', size: 44 } }),
+    // Glitter Virus: ultraviolet gloss, glitter-black panels and hot pink where it counts.
+    y2kEntry('glitter-virus', 'Glitter Virus', { glass: ['#e7b8ff', '#a34df0', '#6f17c4', '#b46cf5'], titleText: '#ffffff', titleShadow: deep('#2a0650'), frame: '#9b3fe6', panel: '#1c0c2c', row: '#4a1450', menu: '#26123a',
+      band: ['#ffb3dd', '#f0479f', '#cc137a', '#ef5aa8'], bandText: '#ffffff', ink: '#f8ecff', muted: '#c6a6e0', name: '#ff8fd0',
+      send: ['#ffb3dd', '#f0479f', '#cc137a', '#ef5aa8'], sendText: '#ffffff', close: '#ff3fa0', field: '#14081f', font: 'Tahoma', glow: '#c06bff77',
+      contacts: { kind: 'sparkle', base: '#1a0a29', ink: '#7b3fb0', size: 36 }, transcript: { kind: 'sparkle', base: '#150822', ink: '#5e2a8c', size: 48 }, header: { kind: 'sparkle', base: '#3a1660', ink: '#ff8fd0', size: 30 } }),
   ]),
 }

@@ -1,7 +1,10 @@
 // Elsewhere Profiles: the ONE renderer used by the Messenger profile window and the public web page.
-// No imports and no framework, so the same file is also compiled for the website (public/profile-render.js).
+// No framework, so the same file is also compiled for the website (public/profile-render.js). Its one import,
+// studioPages, is plain data and is deployed next to it.
 // Everything the creator types is shown as text (never HTML), links must be https, and images must be
 // https or small data: images. Data arrives already filtered by the server for this viewer.
+
+import { STUDIO_PAGES } from './studioPages.js'
 
 export type ProfileTheme = { bg: string; panel: string; ink: string; accent: string; heading: string; font: string; pattern: string }
 export type ProfileDoc = {
@@ -758,7 +761,46 @@ export function renderDesignPage(host: HTMLElement, data: ProfileData, actions: 
 }
 
 /** Renders a profile into `host` (replacing its contents). */
+
+// Cyber's campaign pages are hardcoded onto the studio profile (@cyberthreed) only, at render time:
+// the saved profile is never changed. Cover becomes the home page (any old home moves to its own page),
+// and pages the profile already has with the same name are left alone.
+export const STUDIO_PROFILE = 'cyberthreed'
+export const STUDIO_PAGE_PICTURES = 'https://cyberthreed.github.io/CyberStudios/elsewhere/studio-pages/'
+export function withStudioPages(data: ProfileData): ProfileData {
+  if (data.status !== 'ok' || String(data.handle || '').toLowerCase() !== STUDIO_PROFILE) return data
+  const doc = normalizeDoc(data.doc)
+  const design = doc.design
+  // Studio pictures go first: profiles keep at most 80 pictures, and these must never be the ones cut.
+  const assets: ProfileAsset[] = []
+  const have = new Set<string>()
+  const codeElement = (pg: typeof STUDIO_PAGES[number]): DesignElement =>
+    ({ id: 'studio-' + pg.slug, kind: 'code', x: 0, y: 0, w: DESIGN_WIDTH, h: pg.height, z: 1, code: { ...pg.code }, style: {} } as DesignElement)
+  for (const pg of STUDIO_PAGES) for (const pic of pg.pictures) {
+    if (have.has(pic.id)) continue
+    have.add(pic.id)
+    assets.push({ id: pic.id, name: pic.name, src: STUDIO_PAGE_PICTURES + pic.file, w: pic.w, h: pic.h, folder: pg.name, tags: ['studio'], fav: false, origin: 'studio' })
+  }
+  for (const a of doc.assets) if (!have.has(a.id)) { have.add(a.id); assets.push(a) }
+  const [cover, ...rest] = STUDIO_PAGES
+  const alreadyCover = design.elements.some(e => e.id === 'studio-cover')
+  const taken = new Set(['home', cover.slug, ...design.pages.map(pg => pg.slug)])
+  const pages = design.pages.filter(pg => pg.slug !== cover.slug)
+  const oldHome = alreadyCover ? [] : design.elements.filter(e => !e.global)
+  if (oldHome.length) {
+    let slug = slugify(design.homeName) || 'my-home'
+    while (taken.has(slug)) slug = slug.slice(0, 26) + '-2'
+    taken.add(slug)
+    pages.push({ id: 'studio-old-home', name: design.homeName, slug, hidden: false, height: design.height, elements: oldHome.map(e => ({ ...e, global: undefined })) })
+  }
+  for (const pg of rest) if (!pages.some(x => x.slug === pg.slug)) pages.push({ id: 'studio-' + pg.slug, name: pg.name, slug: pg.slug, hidden: false, height: pg.height, elements: [codeElement(pg)] })
+  const studioDesign: Design = { ...design, on: true, adapt: 'scale', homeName: cover.name, height: cover.height,
+    elements: [...design.elements.filter(e => e.global), codeElement(cover)], pages }
+  return { ...data, doc: { ...doc, assets, design: studioDesign } }
+}
+
 export function renderProfile(host: HTMLElement, data: ProfileData, actions: ProfileActions) {
+  data = withStudioPages(data)
   host.replaceChildren()
   host.classList.add('ep-host')
   if (data.status === 'missing') { host.append(h('div', { class: 'ep-state' }, h('h1', {}, 'Profile not found'), h('p', {}, 'This profile doesn’t exist or isn’t available.'))); return }

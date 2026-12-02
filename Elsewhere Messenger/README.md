@@ -9,14 +9,14 @@
 
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
-<img src="https://img.shields.io/badge/VERSION-v0.2.63-C7B3F1?style=for-the-badge" alt="Version: 0.2.63">
+<img src="https://img.shields.io/badge/VERSION-v0.2.64-C7B3F1?style=for-the-badge" alt="Version: 0.2.64">
 <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_x64-ABD8F0?style=for-the-badge" alt="Platform: Windows x64">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
-[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.63) · [What's New](#-whats-new-in-v0263) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.64) · [What's New](#-whats-new-in-v0264) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 </div>
 
@@ -83,7 +83,7 @@ not every planned integration is available in the public beta.
 
 ---
 
-## 💿 what's new in v0.2.63?
+## 💿 what's new in v0.2.64?
 
 <img src="https://img.shields.io/badge/NEW-ELSEWHAERO_PROFILES-F4C4DD?style=for-the-badge" alt="Elsewhaero profiles">
 <img src="https://img.shields.io/badge/NEW-15_SKINS-ABD8F0?style=for-the-badge" alt="15 new skins">
@@ -93,7 +93,9 @@ not every planned integration is available in the public beta.
 
 a *lot* has happened since v0.2.21. ♡
 
-> **✦ fresh in v0.2.63: 🍬 Candy Pack Vol. 01!** five new Media Player skins: **Lollipop FM**, **Sugarsaw**, **Heart Attack**, **Rainbow Rampage** and **Varsity Vixen**, each with a pink screen, working buttons and a live visualizer. Sugarsaw's blade doubles as the volume ♡
+> **✦ fresh in v0.2.64: 💗 Deadly Good Connections!** five new Messenger skins: **Bubblegum Bloodbath**, **Chrome Nightmare**, **MySpace Angel**, **Toxic Lolita** and **Glitter Virus**, waiting in Tools → Skins and in SkinMapper's quick starts. plus three new SkinMapper patterns: **leopard print**, **tiny hearts** and **sparkles** ♡
+>
+> **✦ v0.2.63: 🍬 Candy Pack Vol. 01!** five new Media Player skins: **Lollipop FM**, **Sugarsaw**, **Heart Attack**, **Rainbow Rampage** and **Varsity Vixen**, each with a pink screen, working buttons and a live visualizer. Sugarsaw's blade doubles as the volume ♡
 >
 > **✦ v0.2.62: 🍭 the Bubblegum Bloodbath skin pack!** five new Media Player skins: **Dead Doll.exe**, **Bubblegum Butcher**, **Bloodbath Bootleg**, **Lipgloss Overkill** and **Freak Frequency**, each with a pink screen, working buttons and a live visualizer. plus the **Dead Doll** head skin's screen now sits in the forehead ♡
 >
@@ -157,7 +159,7 @@ the old Winks button is now **Web Treasures**, with the Elsewhere Collection and
 
 for every detail, see the release notes:
 
-[**✧ Elsewhere Messenger v0.2.63 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.63)
+[**✧ Elsewhere Messenger v0.2.64 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.64)
 
 ---
 
@@ -165,9 +167,9 @@ for every detail, see the release notes:
 
 ### ୨୧ Windows x64
 
-**Current documented beta: v0.2.63**
+**Current documented beta: v0.2.64**
 
-[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.63/Elsewhere-Messenger_0.2.63_x64-setup.exe)
+[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.64/Elsewhere-Messenger_0.2.64_x64-setup.exe)
 
 ### ୨୧ macOS (Apple Silicon & Intel)
 
