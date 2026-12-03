@@ -78,6 +78,7 @@ import {
 } from './services/classicSounds'
 
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { isWebApp } from './services/webApp'
 import {
   emitTo,
   type UnlistenFn,
@@ -299,9 +300,10 @@ function App({
   const nativeMain = canOpenNativeChat()
   const nativeLogin = isNativeClassicLogin()
 
-  const loginMain = nativeMain && !session.signedIn
+  const webApp = isWebApp()
+  const loginMain = (nativeMain || webApp) && !session.signedIn
 
-  const coreOwner = nativeMain
+  const coreOwner = nativeMain || webApp
     ? accountKey(
         session.signedIn
           ? session.profile?.name
@@ -431,7 +433,7 @@ function App({
   async function leaveSession(
     switchAccount = false
   ) {
-    if (!nativeMain || leavingSession.current) return
+    if ((!nativeMain && !webApp) || leavingSession.current) return
 
     leavingSession.current = true
 
@@ -752,7 +754,7 @@ function App({
   }, [nativeMain, nativeLogin, activeSkin])
 
   function openLogin() {
-    if (nativeMain) {
+    if (nativeMain || webApp) {
       void leaveSession(true)
     } else {
       setShowLogin(true)
@@ -1126,14 +1128,16 @@ function insertEmoticon(code: string) {
   return (
     <div className={
       nativeLogin || loginMain
-        ? "em-app em-native-login"
+        ? (webApp ? "em-app em-native-login em-web" : "em-app em-native-login")
         : nativeChat
           ? "em-app em-native-chat"
           : nativeMain
             ? "em-app em-native-buddy"
-            : "em-app"
+            : webApp
+              ? (activeContact ? "em-app em-web em-web-chatting" : "em-app em-web")
+              : "em-app"
     }>
-      <div className="em-dev-strip">
+      {!webApp && <div className="em-dev-strip">
         <strong>Elsewhere Messenger</strong>
         <span>Classic Edition</span>
         <button type="button" onClick={openLogin}>
@@ -1142,7 +1146,7 @@ function insertEmoticon(code: string) {
         <button type="button" onClick={() => setShowNotice(true)}>
           Test notification
         </button>
-      </div>
+      </div>}
 
       <main className="em-desktop-preview">
         {(loginMain || (showLogin && !nativeMain && !nativeChat)) && (
@@ -1336,7 +1340,7 @@ function insertEmoticon(code: string) {
     requestMenuAction('sign-in')
   }
   onSignOut={
-    nativeMain || nativeChat
+    nativeMain || nativeChat || webApp
       ? () => requestMenuAction('sign-out')
       : undefined
   }
@@ -1520,7 +1524,7 @@ function insertEmoticon(code: string) {
     requestMenuAction('sign-in')
   }
   onSignOut={
-    nativeMain || nativeChat
+    nativeMain || nativeChat || webApp
       ? () => requestMenuAction('sign-out')
       : undefined
   }

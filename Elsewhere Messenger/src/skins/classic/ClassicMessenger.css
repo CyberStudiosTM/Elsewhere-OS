@@ -3558,3 +3558,88 @@ button[aria-selected="true"],
 .em-app .ew-pack-selected {
   border-top-color: #c5cbd4;
 }
+
+
+/* ==========================================
+   ELSEWHERE WEB | the Messenger in a browser
+   Phones get one window at a time: sign in,
+   then the buddy list, then a full-screen chat.
+   ========================================== */
+
+.em-app.em-web {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@media (max-width: 760px) {
+  .em-app.em-web {
+    width: 100%;
+    background: #f5f9ff;
+  }
+
+  .em-web .em-desktop-preview {
+    display: block;
+    position: static;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .em-web .em-window {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    flex: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .em-web .em-login-window {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .em-web.em-web-chatting .em-buddy-window {
+    display: none;
+  }
+
+  .em-web .em-titlebar,
+  .em-web .em-menubar,
+  .em-web .em-profile,
+  .em-web .em-buddy-tools {
+    flex-shrink: 0;
+  }
+
+  .em-web .em-buddy-window .em-groups {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* 16px stops iPhones zooming in when a box is tapped. */
+  .em-web input,
+  .em-web textarea,
+  .em-web select {
+    font-size: 16px;
+  }
+}
+
+/* No minimize/maximize on a phone; the chat's close button is the way back to the buddy list. */
+@media (max-width: 760px) {
+  .em-web .em-login-window .em-window-controls,
+  .em-web .em-buddy-window .em-window-controls {
+    visibility: hidden;
+  }
+}

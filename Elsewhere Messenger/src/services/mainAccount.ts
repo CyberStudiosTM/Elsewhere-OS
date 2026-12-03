@@ -10,6 +10,7 @@ import {
   completeLocalSignIn, endLocalSession, getLocalSession, type LocalPresence,
 } from './localSession'
 import { toolbarAction } from './toolbarActions'
+import { isWebApp, setWebRemember } from './webApp'
 
 // The main window's sign-in is the Elsewhere account. Social connections are
 // stored per account, so they load only after the account is known.
@@ -47,6 +48,7 @@ export async function completeMainSignIn(user: User, presence?: LocalPresence) {
 
 export async function signInMain(email: string, password: string, presence: LocalPresence, remember: boolean) {
   if (!cloudReady) throw new Error('Elsewhere Accounts aren’t connected in this build.')
+  if (isWebApp()) setWebRemember(remember)
   const user = await signInWithCloudPassword(email, password, remember)
   if (!await completeMainSignIn(user, presence)) {
     // New accounts (made on the website) still need the Terms and an @handle. The sign-in screen has no Tools menu,
@@ -61,6 +63,20 @@ export async function restoreMainAccount() {
   let resumeOnce = false
   try { resumeOnce = sessionStorage.getItem(RESUME_ONCE) === 'yes'; sessionStorage.removeItem(RESUME_ONCE) } catch { /* none */ }
   const local = getLocalSession()
+  if (isWebApp() && cloud) {
+    // The web keeps its sign-in in browser storage instead of the PC's credential vault.
+    skipAccountRestore()
+    try {
+      const { data } = await cloud.auth.getSession()
+      const user = data.session ? await currentCloudUser() : null
+      if (user && await completeMainSignIn(user)) return
+    } catch (error) {
+      console.error('Elsewhere sign-in could not be restored:', error)
+    }
+    await setSocialAccount(null)
+    if (getLocalSession().signedIn) endLocalSession()
+    return
+  }
   if (!cloudReady || (!local.signedIn && !resumeOnce)) {
     skipAccountRestore()
     if (local.signedIn) endLocalSession()

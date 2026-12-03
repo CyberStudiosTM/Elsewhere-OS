@@ -1,5 +1,6 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import { isWebApp, webAuthStorage } from './webApp'
 
 export type CloudProfile = { id: string; handle: string; display_name: string; created_at: string }
 export type CloudMessage = { id: string; sender_id: string; recipient_id: string; client_id: string; kind?: 'message' | 'nudge' | 'image' | 'gif'; text_body: string; created_at: string }
@@ -18,7 +19,9 @@ export function borrowingClient(token: () => Promise<string | null>): SupabaseCl
   return cloudReady ? createClient(url, publishableKey, { accessToken: async () => (await token()) || publishableKey }) : null
 }
 export const cloud: SupabaseClient | null = cloudReady ? createClient(url, publishableKey, {
-  auth: { storageKey: 'elsewhere-active-account', persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
+  auth: isWebApp()
+    ? { storageKey: 'elsewhere-web-account', persistSession: true, storage: webAuthStorage, autoRefreshToken: true, detectSessionInUrl: false }
+    : { storageKey: 'elsewhere-active-account', persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
 }) : null
 
 const INDEX = 'elsewhere.accounts.v1.' + project
