@@ -188,6 +188,9 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
     fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect()
   }, [zoomPick, device])
 
+  // Switching pages (or landing on a freshly imported one) starts at the top, not at the old page's scroll spot.
+  useLayoutEffect(() => { if (viewport.current) viewport.current.scrollTop = 0 }, [page])
+
   // Live WYSIWYG render through the same renderer visitors get.
   const pageData = useMemo<ProfileData>(() => ({ ...data, doc }), [data, doc])
   useEffect(() => {
