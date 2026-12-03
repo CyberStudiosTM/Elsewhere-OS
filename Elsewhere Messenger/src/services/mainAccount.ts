@@ -9,6 +9,7 @@ import {
 import {
   completeLocalSignIn, endLocalSession, getLocalSession, type LocalPresence,
 } from './localSession'
+import { toolbarAction } from './toolbarActions'
 
 // The main window's sign-in is the Elsewhere account. Social connections are
 // stored per account, so they load only after the account is known.
@@ -48,7 +49,10 @@ export async function signInMain(email: string, password: string, presence: Loca
   if (!cloudReady) throw new Error('Elsewhere Accounts aren’t connected in this build.')
   const user = await signInWithCloudPassword(email, password, remember)
   if (!await completeMainSignIn(user, presence)) {
-    throw new Error('Finish setting up this account (terms and handle) in Tools → Elsewhere Accounts & Messages, then sign in.')
+    // New accounts (made on the website) still need the Terms and an @handle. The sign-in screen has no Tools menu,
+    // so open the account window for them; finishing setup there signs this window in.
+    toolbarAction({ kind: 'accounts' })
+    throw new Error('Almost there! Agree to the Terms and pick your @handle in the Elsewhere Account window that just opened.')
   }
 }
 
