@@ -185,6 +185,14 @@ for every detail, see the release notes:
 
 the Mac build is **free and unsigned**: grab `Elsewhere-Messenger_<version>_macOS_universal.dmg` from the [latest release](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/latest). the first time you open it, **right-click the app → Open** so macOS lets it run.
 
+### ୨୧ on the web & on your phone ✦ new
+
+no download needed: [**📱 open Elsewhere Web**](https://cyberstudiostm.github.io/elsewhere-web/) and sign in with your elsewhere account. on a phone it shows one window at a time: sign in, your buddy list, then a full-screen chat.
+
+want it on your home screen? **iPhone:** Safari → Share → **Add to Home Screen** · **Android:** Chrome → ⋮ → **Install app**. it opens full-screen with the butterfly icon ♡
+
+*for now the discord bridge, instagram dms and notifications are desktop-only.*
+
 ### ✧ getting started
 
 1. Download the Windows x64 setup file from the GitHub release.

@@ -93,9 +93,9 @@ all three are beta features and still growing.
 
 ### ☁️ get elsewhere messenger
 
-Elsewhere Messenger has its own beta release available for Windows and macOS.
+Elsewhere Messenger has its own beta release available for Windows and macOS, and now it lives **on the web** too, so you can use it on your phone ✦
 
-[**♡ Download Elsewhere Messenger v0.2.69**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.69)
+[**♡ Download Elsewhere Messenger v0.2.69**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.69) · [**📱 Open Elsewhere Web**](https://cyberstudiostm.github.io/elsewhere-web/)
 
 ---
 
