@@ -12,6 +12,7 @@ import {
   sendCloudGroupMessage, type CloudGroup, type CloudGroupMessage,
 } from './elsewhereGroups'
 import { loadCloudFriends } from './connectedClient'
+import { getSocialAccount } from './mainAccount'
 import type { MediaRef } from './messengerMedia'
 
 /** The main window holds the Elsewhere sign-in. Chat windows ask it for one
@@ -37,6 +38,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const elsewherePersonId = (contactId: string | null | undefined) =>
   contactId?.startsWith(ELSEWHERE_BUDDY_PREFIX) ? contactId.slice(ELSEWHERE_BUDDY_PREFIX.length) : null
 const isMainWindow = () => !isTauri() || getCurrentWindow().label === 'main'
+/** The signed-in account to act as when this window talks to Elsewhere directly. On the web (Elsewhere Web)
+ *  there is only one window, so it is always the signed-in main account. */
+const directAccount = (directUserId?: string) => directUserId || (!isTauri() ? getSocialAccount() || undefined : undefined)
 const errorText = (cause: unknown) => cause instanceof Error ? cause.message : String(cause)
 
 async function performGroup(userId: string, request: Omit<Request, 'requestId' | 'origin'>): Promise<Omit<Response, 'requestId' | 'ok'>> {
@@ -115,6 +119,8 @@ export function useElsewhereBridgeHost(userId: string) {
   }, [userId])
 }
 export function forwardElsewhereMessage(message: CloudMessage) {
+  // Same-window listeners (the web app's chat lives in the main window).
+  window.dispatchEvent(new CustomEvent(INCOMING, { detail: message }))
   if (!isTauri()) return
   for (const label of CHAT_WINDOWS) void emitTo(label, INCOMING, message).catch(() => {})
 }
@@ -148,8 +154,9 @@ export function useElsewhereBridge(directUserId?: string) {
   }, [])
   return useCallback(async (request: Omit<Request, 'requestId' | 'origin'>): Promise<Omit<Response, 'requestId' | 'ok'>> => {
     if (isMainWindow()) {
-      if (!directUserId) throw new Error('Sign in to Elsewhere first.')
-      return perform(directUserId, request)
+      const account = directAccount(directUserId)
+      if (!account) throw new Error('Sign in to Elsewhere first.')
+      return perform(account, request)
     }
     const label = getCurrentWindow().label as ChatWindow
     if (!CHAT_WINDOWS.includes(label)) throw new Error('Elsewhere conversations open in the chat window.')
@@ -260,8 +267,9 @@ export function useElsewhereChat(personId: string | null, directUserId?: string)
 
   const call = useCallback(async (request: Omit<Request, 'requestId' | 'origin'>): Promise<Omit<Response, 'requestId' | 'ok'>> => {
     if (isMainWindow()) {
-      if (!directUserId) throw new Error('Sign in to Elsewhere first.')
-      return perform(directUserId, request)
+      const account = directAccount(directUserId)
+      if (!account) throw new Error('Sign in to Elsewhere first.')
+      return perform(account, request)
     }
     const label = getCurrentWindow().label as ChatWindow
     if (!CHAT_WINDOWS.includes(label)) throw new Error('Elsewhere conversations open in the chat window.')
