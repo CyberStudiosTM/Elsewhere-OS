@@ -10,13 +10,22 @@
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
 <img src="https://img.shields.io/badge/VERSION-v0.2.69-C7B3F1?style=for-the-badge" alt="Version: 0.2.69">
-<img src="https://img.shields.io/badge/PLATFORM-WINDOWS_x64-ABD8F0?style=for-the-badge" alt="Platform: Windows x64">
+<img src="https://img.shields.io/badge/PLATFORM-WINDOWS_·_MAC_·_WEB-ABD8F0?style=for-the-badge" alt="Platform: Windows, Mac and Web">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
 [Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.69) · [What's New](#-whats-new-in-v0269) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+
+<!--getit:readme-->
+### ♡ get elsewhere messenger · v0.2.69 beta
+
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://cyberstudiostm.github.io/elsewhere-web/)
+
+*no account yet?* [**✧ make your free Elsewhere account**](https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/) · [setup guide](https://cyberthreed.github.io/CyberStudios/elsewhere/messenger.html)
+<!--/getit:readme-->
+
 
 </div>
 

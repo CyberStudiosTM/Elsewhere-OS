@@ -9,7 +9,7 @@
 
 **A nostalgic desktop experience inspired by early-2000s Microsoft interfaces, Frutiger Aero, and the internet we grew up loving.**
 
-<img src="https://img.shields.io/badge/PLATFORM-WINDOWS-ABD8F0?style=for-the-badge" alt="Platform: Windows">
+<img src="https://img.shields.io/badge/PLATFORM-WINDOWS_·_MAC_·_WEB-ABD8F0?style=for-the-badge" alt="Platform: Windows, Mac and Web">
 <img src="https://img.shields.io/badge/STYLE-FRUTIGER_AERO-D7C3F2?style=for-the-badge" alt="Style: Frutiger Aero">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-IN_DEVELOPMENT-F4C4DD?style=for-the-badge" alt="Status: In Development">
@@ -17,6 +17,15 @@
 *An imaginative little universe from [CyberStudios™](https://github.com/CyberStudiosTM).*
 
 [Messenger](#-elsewhere-messenger) · [Features](#-the-vision) · [Development](#-development-status) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+
+<!--getit:readme-->
+### ♡ get elsewhere messenger · v0.2.69 beta
+
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://cyberstudiostm.github.io/elsewhere-web/)
+
+*no account yet?* [**✧ make your free Elsewhere account**](https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/) · [setup guide](https://cyberthreed.github.io/CyberStudios/elsewhere/messenger.html)
+<!--/getit:readme-->
+
 
 </div>
 
