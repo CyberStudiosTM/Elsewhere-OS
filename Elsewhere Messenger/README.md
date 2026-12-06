@@ -21,9 +21,9 @@
 <!--getit:readme-->
 ### ♡ get elsewhere messenger · v0.2.69 beta
 
-[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://cyberstudiostm.github.io/elsewhere-web/)
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
 
-*no account yet?* [**✧ make your free Elsewhere account**](https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/) · [setup guide](https://cyberthreed.github.io/CyberStudios/elsewhere/messenger.html)
+*no account yet?* [**✧ make your free Elsewhere account**](https://elsewhereos.online/elsewhere-accounts/) · [setup guide](https://elsewhereos.online/messenger.html)
 <!--/getit:readme-->
 
 
@@ -196,7 +196,7 @@ the Mac build is **free and unsigned**: grab `Elsewhere-Messenger_<version>_macO
 
 ### ୨୧ on the web & on your phone ✦ new
 
-no download needed: [**📱 open Elsewhere Web**](https://cyberstudiostm.github.io/elsewhere-web/) and sign in with your elsewhere account. on a phone it shows one window at a time: sign in, your buddy list, then a full-screen chat.
+no download needed: [**📱 open Elsewhere Web**](https://elsewhereos.online/app/) and sign in with your elsewhere account. on a phone it shows one window at a time: sign in, your buddy list, then a full-screen chat.
 
 want it on your home screen? **iPhone:** Safari → Share → **Add to Home Screen** · **Android:** Chrome → ⋮ → **Install app**. it opens full-screen with the butterfly icon ♡
 

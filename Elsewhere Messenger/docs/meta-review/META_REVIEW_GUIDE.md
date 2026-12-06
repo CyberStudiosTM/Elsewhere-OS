@@ -8,9 +8,9 @@ Open [App settings → Basic](https://developers.facebook.com/apps/1206084318766
 
 | Field | Value |
 | --- | --- |
-| Privacy policy URL | `https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/privacy.html` |
-| Data deletion instructions URL | `https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/data-deletion.html` |
-| Terms of Service URL | `https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/terms.html` |
+| Privacy policy URL | `https://elsewhereos.online/elsewhere-accounts/privacy.html` |
+| Data deletion instructions URL | `https://elsewhereos.online/elsewhere-accounts/data-deletion.html` |
+| Terms of Service URL | `https://elsewhereos.online/elsewhere-accounts/terms.html` |
 | Contact email | `elsewhere.os.info@gmail.com` |
 | App icon | 1024×1024 PNG of the Elsewhere icon |
 | Category | Messaging |
@@ -57,6 +57,6 @@ Open [App Review → Permissions and features](https://developers.facebook.com/a
 
 - **How the app uses it:** one or two plain sentences. For example: "Elsewhere Messenger is a desktop app where a business or creator reads their Instagram DMs and replies to them. We only send a message when the user types it and presses Send."
 - **Screencast:** upload the same video for each permission.
-- **Testing instructions:** "Download the Windows app from https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.21. Create an account at https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/, sign in, then go to Tools → Social Accounts & Settings → Instagram Connection → Connect Instagram."
+- **Testing instructions:** "Download the Windows app from https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.21. Create an account at https://elsewhereos.online/elsewhere-accounts/, sign in, then go to Tools → Social Accounts & Settings → Instagram Connection → Connect Instagram."
 
 If they reject it, the notice says which permission and why. Fix exactly that and resubmit.
