@@ -9,19 +9,19 @@
 
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
-<img src="https://img.shields.io/badge/VERSION-v0.2.69-C7B3F1?style=for-the-badge" alt="Version: 0.2.69">
+<img src="https://img.shields.io/badge/VERSION-v0.2.70-C7B3F1?style=for-the-badge" alt="Version: 0.2.70">
 <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_·_MAC_·_WEB-ABD8F0?style=for-the-badge" alt="Platform: Windows, Mac and Web">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
-[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.69) · [What's New](#-whats-new-in-v0269) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.70) · [What's New](#-whats-new-in-v0270) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 <!--getit:readme-->
-### ♡ get elsewhere messenger · v0.2.69 beta
+### ♡ get elsewhere messenger · v0.2.70 beta
 
-[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.70/Elsewhere-Messenger_0.2.70_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.70/Elsewhere-Messenger_0.2.70_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
 
 *no account yet?* [**✧ make your free Elsewhere account**](https://elsewhereos.online/elsewhere-accounts/) · [setup guide](https://elsewhereos.online/messenger.html)
 <!--/getit:readme-->
@@ -92,8 +92,9 @@ not every planned integration is available in the public beta.
 
 ---
 
-## 💿 what's new in v0.2.69?
+## 💿 what's new in v0.2.70?
 
+<img src="https://img.shields.io/badge/NEW-BRB.EXE-F4C4DD?style=for-the-badge" alt="brb.exe">
 <img src="https://img.shields.io/badge/NEW-ELSEWHAERO_PROFILES-F4C4DD?style=for-the-badge" alt="Elsewhaero profiles">
 <img src="https://img.shields.io/badge/NEW-15_SKINS-ABD8F0?style=for-the-badge" alt="15 new skins">
 <img src="https://img.shields.io/badge/CREATIVE_STUDIO-✓-C7B3F1?style=for-the-badge" alt="Creative Studio">
@@ -102,7 +103,9 @@ not every planned integration is available in the public beta.
 
 a *lot* has happened since v0.2.21. ♡
 
-> **✦ fresh in v0.2.69:** 15 Media Player skins were getting their artwork **chopped off at the edges**. they're re-cut with the full art now (and every button still lines up), and the head skins' hair fades out softly ♡
+> **✦ fresh in v0.2.70: 💤 brb.exe is here!** make your away message into a little card: pick a starter line or write your own, dress it in one of **47 card skins** (one for every Elsewhere skin), and decorate it with **Web Treasure stickers** or your own pictures with the background cut out right on your device. set it as your status so friends see it in their buddy list and on your profile, and turn on **auto-reply** (once every 30 minutes, never spammy). plus a big batch of new blinkies, stamps and stickers in Web Treasures ♡
+>
+> **✦ v0.2.69:** 15 Media Player skins were getting their artwork **chopped off at the edges**. they're re-cut with the full art now (and every button still lines up), and the head skins' hair fades out softly ♡
 >
 > **✦ v0.2.68:** brand-new accounts can sign in again! if you made your account on the website, signing in now opens the setup window so you can agree to the Terms and pick your **@handle** ♡
 >
@@ -142,6 +145,12 @@ a *lot* has happened since v0.2.21. ♡
 >
 > **✦ v0.2.50:** profiles got their glow-up. the **Elsewhere Original** layout now sits on the real Elsewhere desktop wallpaper (rolling hills, rainbow, bubbles) with frosted glass panels and glossy headers, and **Classic Profile** gets glossy title bars too. in **Creative Studio**, click a treasure to **preview it before placing**, previews always show the whole picture, and new layers start unnamed with no file names on hover. ♡
 
+### 💤 brb.exe
+
+the away message maker ♡ go **Write → Style → Stickers → Share**, save a story or square card, set it as your status, and share it with a link. Classic and Bubblegum Bloodbath cards are free for everyone; the other skins come with a free Elsewhere account.
+
+**Activities → brb.exe…** · **Actions → Set away message...** · on the web at [elsewhereos.online/brb](https://elsewhereos.online/brb/)
+
 ### 🦋 elsewhere profiles
 
 your own little homepage, the way profiles used to feel ♡ pick a **Classic Profile** two-column page or the glossy **Elsewhere Original**, then make it yours with Quick Customize: colors, fonts, patterns, a profile picture and banner, mood, status, about me, interests, a profile song, **Top Friends**, a **guestbook** and **bulletins**. choose who can see it (everyone, friends, or only you), and anyone can visit it on the web without installing anything.
@@ -178,7 +187,7 @@ the old Winks button is now **Web Treasures**, with the Elsewhere Collection and
 
 for every detail, see the release notes:
 
-[**✧ Elsewhere Messenger v0.2.69 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.69)
+[**✧ Elsewhere Messenger v0.2.70 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.70)
 
 ---
 
@@ -186,9 +195,9 @@ for every detail, see the release notes:
 
 ### ୨୧ Windows x64
 
-**Current documented beta: v0.2.69**
+**Current documented beta: v0.2.70**
 
-[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.69/Elsewhere-Messenger_0.2.69_x64-setup.exe)
+[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.70/Elsewhere-Messenger_0.2.70_x64-setup.exe)
 
 ### ୨୧ macOS (Apple Silicon & Intel)
 
