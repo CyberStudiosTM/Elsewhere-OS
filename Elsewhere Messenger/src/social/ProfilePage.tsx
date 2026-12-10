@@ -6,15 +6,19 @@ import { RichText, SignedPhoto } from './PostCard'
 import { SignInCard, Win } from './SocialShell'
 import { useSocial } from './socialContext'
 import { editProfileHref, errorText, fullProfileHref, messengerHref, onlineHref, postHref, profileHref, social, timeAgo, type Ask, type Post, type SocialProfile } from './socialApi'
-import { normalizeDoc, renderProfile, usesDesign, type ProfileData } from '../profiles/profileRender'
+import { normalizeDoc, renderProfile, usesDesign, usesLook, type ProfileData } from '../profiles/profileRender'
 import { countProfileView, deleteBulletin, getPoll, getProfile, postBulletin, removeGuestbookEntry, signGuestbook, votePoll, webringNav } from '../services/profiles'
 import '../profiles/profileRender.css'
 
 type Tab = 'page' | 'photos' | 'posts' | 'journal' | 'guestbook' | 'ask'
 const TABS: Record<Tab, string> = { page: '🎨 Page', posts: '✎ Posts', photos: '📷 Photos', journal: '📓 Journal', guestbook: '📖 Guestbook', ask: '❓ Ask' }
 type Loaded = Extract<SocialProfile, { status: 'ok' }>
-/** Someone's own published design (Visual Designer), or null while they still use the default look. */
-const designOf = (data: ProfileData | null) => data?.status === 'ok' && data.published && usesDesign(normalizeDoc(data.doc ?? {})) ? data : null
+/** Someone's own published design (Visual Designer page or a starter look), or null while they still use the default look. */
+const designOf = (data: ProfileData | null) => {
+  if (data?.status !== 'ok' || !data.published) return null
+  const doc = normalizeDoc(data.doc ?? {})
+  return usesDesign(doc) || usesLook(doc) ? data : null
+}
 
 /** A profile: the Elsewhere default look until its owner publishes their own design, then their design
  *  under a protected Elsewhere identity bar. Posts, Photos, Journal and Guestbook are always one tab away. */

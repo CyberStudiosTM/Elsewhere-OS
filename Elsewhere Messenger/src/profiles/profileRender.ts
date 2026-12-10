@@ -6,7 +6,9 @@
 
 import { STUDIO_PAGES } from './studioPages.js'
 
-export type ProfileTheme = { bg: string; panel: string; ink: string; accent: string; heading: string; font: string; pattern: string }
+export type ProfileTheme = { bg: string; panel: string; ink: string; accent: string; heading: string; font: string; pattern: string
+  /** A starter look (Classic Aero, Y2K Ransom…): extra styling on top of the colors above. Empty = plain theme. */
+  look?: string }
 export type ProfileDoc = {
   v: 1
   layout: 'classic' | 'original'
@@ -134,6 +136,11 @@ export type PollData = { status: 'ok' | 'missing'; question?: string; options?: 
 
 export const FONTS = ['Tahoma', 'Verdana', 'Trebuchet MS', 'Georgia', 'Courier New', 'Comic Sans MS', 'Segoe UI', 'Lucida Console', 'Arial']
 export const PATTERNS = ['elsewhaero', 'none', 'stars', 'hearts', 'grid', 'dots', 'checker', 'stripes', 'sparkles', 'halftone', 'phosphor', 'steel', 'graveyard']
+/** Starter looks: each is a class on the page (.ep-look-<id>) styled in profileRender.css. See src/profiles/starterLooks.ts. */
+export const LOOKS = ['classic-aero', 'y2k-ransom', 'myspace-angel', 'bubblegum-bloodbath', 'dead-signal', 'frutiger-dream', 'pastel-kawaii', 'scene-kid'] as const
+/** Display fonts the looks use (loaded only when a profile has a look). */
+export const LOOK_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&family=Anton&family=Oswald:wght@700&family=PT+Serif:wght@700&family=Special+Elite&family=Bodoni+Moda:wght@900&family=Alfa+Slab+One&family=Great+Vibes&family=Nunito:wght@600;800&family=Creepster&family=VT323&family=Share+Tech+Mono&family=Fredoka:wght@500;700&family=Bungee&display=swap'
+export const usesLook = (doc: Pick<ProfileDoc, 'theme'>) => Boolean(doc.theme.look)
 export const INTEREST_LABELS = ['General', 'Music', 'Movies', 'Television', 'Books', 'Games', 'Heroes']
 
 export const LAYOUT_DEFAULTS: Record<ProfileDoc['layout'], ProfileTheme> = {
@@ -180,6 +187,7 @@ export function normalizeDoc(raw: unknown): ProfileDoc {
       accent: color(t.accent, base.theme.accent), heading: color(t.heading, base.theme.heading),
       font: FONTS.includes(t.font as string) ? t.font as string : base.theme.font,
       pattern: PATTERNS.includes(t.pattern as string) ? t.pattern as string : base.theme.pattern,
+      ...((LOOKS as readonly string[]).includes(t.look as string) ? { look: t.look as string } : {}),
     },
     headline: str(d.headline, 120), mood: str(d.mood, 60), status: str(d.status, 160), about: str(d.about, 5000),
     interests: Array.isArray(d.interests) ? d.interests.slice(0, 10).map(row => ({ label: str((row as { label?: unknown })?.label, 30), value: str((row as { value?: unknown })?.value, 600) })) : base.interests,
@@ -468,17 +476,38 @@ function rail(data: ProfileData, actions: ProfileActions) {
   return bar
 }
 
+function loadLookFonts() {
+  if (typeof document === 'undefined' || document.getElementById('ep-look-fonts')) return
+  document.head.append(h('link', { id: 'ep-look-fonts', rel: 'stylesheet', href: LOOK_FONTS_URL }))
+}
 function pageShell(doc: ProfileDoc, layout: string) {
-  const page = h('div', { class: `ep-page ep-layout-${layout} ep-pattern-${doc.theme.pattern}` })
+  if (doc.theme.look) loadLookFonts()
+  const page = h('div', { class: `ep-page ep-layout-${layout} ep-pattern-${doc.theme.pattern}${doc.theme.look ? ' ep-look ep-look-' + doc.theme.look : ''}` })
   const vars: Record<string, string> = { '--ep-bg': doc.theme.bg, '--ep-panel': doc.theme.panel, '--ep-ink': doc.theme.ink, '--ep-accent': doc.theme.accent, '--ep-heading': doc.theme.heading, '--ep-font': `"${doc.theme.font}", Tahoma, sans-serif` }
   for (const [key, value] of Object.entries(vars)) page.style.setProperty(key, value)
   return page
+}
+/** Y2K Ransom look: the name as cut-out magazine letters (same letters every time for the same name). */
+const RANSOM_PAPERS = [['#e8101e', '#fff'], ['#111', '#ffe600'], ['#fff', '#111'], ['#ffe600', '#111'], ['#ff4fb0', '#fff'], ['#3ad0ff', '#111'], ['#9bff3a', '#111']]
+const RANSOM_FONTS = ['Anton', 'Archivo Black', 'PT Serif', 'Special Elite', 'Oswald', 'Bodoni Moda', 'Alfa Slab One']
+function ransomName(name: string) {
+  const out = h('span', { class: 'ep-ransom', 'aria-label': name })
+  let seed = 7
+  for (const ch of name) {
+    seed = (seed * 31 + ch.charCodeAt(0)) % 9973
+    if (ch === ' ') { out.append(h('i', { class: 'ep-rl-gap', 'aria-hidden': 'true' })); continue }
+    const [bg, ink] = RANSOM_PAPERS[seed % RANSOM_PAPERS.length]
+    const letter = h('b', { class: 'ep-rl', 'aria-hidden': 'true' }, ch)
+    letter.style.cssText = `background:${bg};color:${ink};font-family:"${RANSOM_FONTS[(seed >> 3) % RANSOM_FONTS.length]}",Impact,sans-serif;transform:rotate(${(seed % 11) - 5}deg) translateY(${(seed % 7) - 3}px)`
+    out.append(letter)
+  }
+  return out
 }
 function identityBox(doc: ProfileDoc, data: ProfileData, name: string) {
   return h('section', { class: 'ep-box ep-identity' },
     avatarEl(doc.avatar, name, 'ep-avatar'),
     h('div', { class: 'ep-identity-text' },
-      h('h1', { class: 'ep-name' }, name),
+      h('h1', { class: 'ep-name' }, doc.theme.look === 'y2k-ransom' ? ransomName(name) : name),
       doc.headline ? h('p', { class: 'ep-headline' }, doc.headline) : null,
       doc.mood ? h('p', { class: 'ep-mood' }, h('b', {}, 'Mood: '), doc.mood) : null,
       doc.status ? h('p', { class: 'ep-status' }, h('b', {}, 'Status: '), doc.status) : null,

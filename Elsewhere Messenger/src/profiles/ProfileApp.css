@@ -140,3 +140,17 @@
 .ex-comments, .ex-reports { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .ex-comments li, .ex-case { padding: 6px 8px; border-radius: 10px; background: #f4fbff; }
 .ex-case p { margin: 4px 0; }
+
+/* Starter looks gallery (2026-12-10) */
+.pa-dialog-wide { width: min(1040px, 94vw); max-height: 92vh; overflow: auto; }
+.pa-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 6px; }
+.pa-looks button { display: grid; gap: 3px; padding: 0 0 10px; overflow: hidden; border: 2px solid #b9d3f1; border-radius: 10px; color: #101a31; text-align: left; cursor: pointer; background: #fff; }
+.pa-looks button:hover, .pa-looks button:focus-visible { border-color: #0850b4; transform: translateY(-2px); box-shadow: 0 6px 16px #0850b433; }
+.pa-looks button[aria-pressed="true"] { border-color: #2f9f1f; box-shadow: 0 0 0 2px #a6e36d; }
+.pa-looks img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-bottom: 1px solid #d5e6f4; background: #eef6fd; }
+.pa-looks strong, .pa-looks small { padding: 0 10px; }
+.pa-looks small { color: #4f6585; font-size: 11px; line-height: 1.35; }
+.pa-looks-or { margin: 10px 0 0; color: #4f6585; font-size: 12px; }
+.pa-looks-open { width: 100%; margin-bottom: 6px; font-weight: bold; }
+@media (max-width: 860px) { .pa-looks { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .pa-looks { grid-template-columns: 1fr; } }

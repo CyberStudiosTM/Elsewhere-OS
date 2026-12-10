@@ -22,5 +22,5 @@ function publicPathsUnderBase(): Plugin {
 export default defineConfig({
   plugins: [react(), treasurePreview(), publicPathsUnderBase()],
   // Tests read the Studio stylesheet to check every skin token has a Classic default.
-  test: { css: { include: [/Studio\.css/] } },
+  test: { css: { include: [/Studio\.css/, /profileRender\.css/] } },
 })

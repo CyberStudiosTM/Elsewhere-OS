@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, usesDesign, blankDoc, normalizeAssets, normalizeDesign, normalizeDoc, renderProfile, type ProfileData, type ProfileDoc } from './profileRender'
+import { applyStarterLook, STARTER_LOOKS, starterThumb } from './starterLooks'
 import { ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
 import { toolbarAction } from '../services/toolbarActions'
 import { uploadProfilePicture } from '../services/profileMedia'
@@ -63,6 +64,9 @@ function Preview({ data, onOpen, buttons, onChanged }: { data: ProfileData; onOp
   }, [data, onOpen, buttons, onChanged, page])
   return <div ref={ref} className="pa-preview" />
 }
+
+/** A fresh profile (no words or picture yet): switching looks needs no warning. */
+const isBlankLook = (d: ProfileDoc) => !d.about.trim() && !d.avatar && !d.headline.trim() && !d.mood.trim()
 
 export default function ProfileApp() {
   const [handle, setHandle] = useState(() => params().get('profile') || 'me')
@@ -205,18 +209,25 @@ export default function ProfileApp() {
       <button type="button" className="pa-close" aria-label="Close" onClick={close}>×</button>
     </div>
     {(notice || error) && <p className={error ? 'pa-banner is-error' : 'pa-banner'} role={error ? 'alert' : 'status'}>{error || notice}</p>}
-    {choosing && <div className="pa-backdrop"><section className="pa-dialog" role="dialog" aria-label="Choose your starting layout">
-      <h2>Choose your starting layout ♡</h2>
-      <p>Both have every feature, and you can restyle everything later.</p>
+    {choosing && <div className="pa-backdrop"><section className="pa-dialog pa-dialog-wide" role="dialog" aria-label="Choose your starting look">
+      <h2>Choose your starting look ♡</h2>
+      <p>Pick a look, then make it yours: your picture, words, song, Top 8 and guestbook fill in by themselves. You can change everything later.</p>
+      <div className="pa-looks">{STARTER_LOOKS.map(look => <button type="button" key={look.id} onClick={() => {
+          if (doc.theme.look !== look.id && !isBlankLook(doc) && !window.confirm(`Switch to ${look.name}? Your colors and layout change. Your words, pictures and friends stay.`)) return
+          setDoc(d => applyStarterLook(d, look)); setDirty(true); setChoosing(false)
+        }} aria-pressed={doc.theme.look === look.id}>
+        <img src={starterThumb(look.id)} alt="" loading="lazy" />
+        <strong>{look.name}</strong><small>{look.vibe}</small></button>)}</div>
+      <p className="pa-looks-or">or start plain:</p>
       <div className="pa-layouts">
-        <button type="button" onClick={() => { setDoc(blankDoc('classic')); setDirty(true); setChoosing(false) }}>
+        <button type="button" onClick={() => { setDoc(d => ({ ...d, layout: 'classic', theme: { ...LAYOUT_DEFAULTS.classic } })); setDirty(true); setChoosing(false) }}>
           <span className="pa-layout-art pa-art-classic" aria-hidden="true"><i /><i /><i /><i /></span>
           <strong>Classic Profile</strong><small>A two-column homepage inspired by 2005–2008 profile pages.</small></button>
-        <button type="button" onClick={() => { setDoc(blankDoc('original')); setDirty(true); setChoosing(false) }}>
+        <button type="button" onClick={() => { setDoc(d => ({ ...d, layout: 'original', theme: { ...LAYOUT_DEFAULTS.original } })); setDirty(true); setChoosing(false) }}>
           <span className="pa-layout-art pa-art-original" aria-hidden="true"><i /><i /><i /></span>
           <strong>Elsewhere Original</strong><small>Glossy Elsewhaero panels with floating modules.</small></button>
       </div>
-      <button type="button" className="pa-skip" onClick={() => { setDoc(blankDoc('original')); setChoosing(false) }}>Skip for now</button>
+      <button type="button" className="pa-skip" onClick={() => setChoosing(false)}>{isBlankLook(doc) ? 'Skip for now' : 'Close'}</button>
     </section></div>}
     {handle === '~exchange' ? <div className="pa-body pa-home">{mine && <ExchangeApp me={mine.handle} draft={doc} onImportPage={() => void importPage()} onOpenProfile={open} onNotice={setNotice} onError={setError}
       onApply={(kind, pkg) => {
@@ -247,6 +258,8 @@ export default function ProfileApp() {
         {data?.published && <button type="button" className="pa-link" onClick={() => { if (window.confirm('Unpublish your profile? Visitors will see “Profile not found” until you publish again.')) void unpublishProfile().then(load) }}>Unpublish</button>}
 
         <details open><summary>Layout & colors</summary>
+          <button type="button" className="pa-looks-open" onClick={() => setChoosing(true)}>🎨 Starter looks{doc.theme.look ? ` · ${STARTER_LOOKS.find(l => l.id === doc.theme.look)?.name ?? ''}` : ''}</button>
+          {doc.theme.look && <button type="button" className="pa-link" onClick={() => theme({ look: undefined })}>Use plain colors (no look)</button>}
           <label>Layout<select value={doc.layout} onChange={e => change({ layout: e.target.value as ProfileDoc['layout'], theme: { ...LAYOUT_DEFAULTS[e.target.value as ProfileDoc['layout']] } })}>
             <option value="original">Elsewhere Original</option><option value="classic">Classic Profile</option></select></label>
           <div className="pa-colors">{([['bg', 'Background'], ['panel', 'Panels'], ['heading', 'Headings'], ['accent', 'Accent'], ['ink', 'Text']] as const).map(([key, label]) =>

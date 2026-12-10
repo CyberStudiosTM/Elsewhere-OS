@@ -234,3 +234,90 @@
 .ep-host[data-studio-skin=burgundy] .ep-rail-actions button.is-primary { border-color: #f6d4da; background: linear-gradient(#f6d4da 0%, #c44a5e 50%, #6e1a2a 100%); color: #2e0910; text-shadow: none; }
 .ep-host[data-studio-skin=neon] .ep-rail { background: linear-gradient(180deg, #2a2a2a 0%, #111 46%, #000 54%, #141414 100%); color: #ff5fb0; border-bottom: 2px solid #b6f01e; text-shadow: 0 0 6px #ff2e9388; }
 .ep-host[data-studio-skin=neon] .ep-rail-actions button.is-primary { border-color: #e9ff9e; background: linear-gradient(#e9ff9e 0%, #b6f01e 50%, #7cc000 100%); color: #12160a; text-shadow: none; }
+
+/* ---------- Starter looks (2026-12-10): .ep-look-<id> on the page, picked from the starter gallery ----------
+   Colors still come from the theme variables, so people can recolor a look in Quick Customize. */
+.ep-look { position: relative; min-height: 100vh; }
+.ep-look .ep-columns, .ep-look .ep-modules { position: relative; z-index: 1; }
+.ep-look::before, .ep-look::after { content: none; position: absolute; z-index: 2; pointer-events: none; background: center / contain no-repeat; }
+.ep-ransom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; line-height: 1; }
+.ep-rl { display: inline-block; padding: 3px 8px 2px; font-weight: 400; box-shadow: 2px 3px 0 #0007; }
+.ep-rl-gap { display: inline-block; width: 12px; }
+
+/* Classic Aero: glossy Elsewhere windows on the sky. */
+.ep-look-classic-aero .ep-box { border: 1px solid #245c98; border-radius: 7px; background: color-mix(in srgb, var(--ep-panel) 92%, transparent); box-shadow: inset 0 0 0 1px #c3e7ff, 0 6px 18px #17548855; padding-bottom: 12px; }
+.ep-look-classic-aero .ep-box-title { margin: 0 0 10px; padding: 5px 12px; border: 0; border-radius: 0; color: #fff; font: bold 13px Tahoma, sans-serif; text-shadow: 0 1px #133e68; box-shadow: inset 0 1px #aad6f3;
+  background: linear-gradient(color-mix(in srgb, var(--ep-heading) 60%, #fff) 0%, var(--ep-heading) 40%, color-mix(in srgb, var(--ep-heading) 85%, #000) 45%, color-mix(in srgb, var(--ep-heading) 70%, #000) 100%); }
+.ep-look-classic-aero .ep-name { font: bold 28px "Segoe UI", Tahoma, sans-serif; color: var(--ep-heading); text-shadow: 0 2px 0 #fff; }
+.ep-look-classic-aero .ep-button { border: 1px solid #3b7d1f; border-radius: 3px; text-shadow: 0 1px #2a6a12; background: linear-gradient(#a6e36d 0%, #6cc23a 48%, #4ea623 52%, #79c94a); }
+.ep-look-classic-aero::after { content: ''; right: 10px; top: 6px; width: 110px; height: 110px; transform: rotate(12deg); background-image: url(https://elsewhereos.online/app/approved/glass-butterfly.png); }
+
+/* Y2K Ransom: tabloid cut-outs, bold black frames, red offset shadows. */
+.ep-look-y2k-ransom { background-image: radial-gradient(color-mix(in srgb, var(--ep-accent) 30%, transparent) 2px, transparent 2.5px); background-size: 16px 16px; }
+.ep-look-y2k-ransom .ep-box { border: 5px solid #111; border-radius: 0; box-shadow: 9px 9px 0 var(--ep-heading); margin-bottom: 20px; }
+.ep-look-y2k-ransom .ep-box-title { margin: 0 0 10px; padding: 6px 12px; font: 16px "Archivo Black", Impact, sans-serif; text-transform: uppercase; letter-spacing: .02em; background: var(--ep-heading); }
+.ep-look-y2k-ransom .ep-name { font-size: 30px; }
+.ep-look-y2k-ransom .ep-avatar { border: 5px solid #111; border-radius: 0; background: var(--ep-accent); }
+.ep-look-y2k-ransom .ep-button { border: 3px solid #111; border-radius: 0; color: #ffe600; background: #111; font-family: "Archivo Black", Impact, sans-serif; }
+.ep-look-y2k-ransom .ep-friend-pic { border: 4px solid #111; border-radius: 0; background: var(--ep-accent); }
+.ep-look-y2k-ransom .ep-guestbook li { border-radius: 0; background: #fff6b3; }
+.ep-look-y2k-ransom .ep-headline { display: inline-block; padding: 4px 10px; color: #ffe600; background: #111; font: bold 13px Oswald, Impact, sans-serif; letter-spacing: 1px; text-transform: uppercase; font-style: normal; }
+
+/* MySpace Angel: glitter, sparkles and 2006 energy. */
+.ep-look-myspace-angel { background-image: radial-gradient(#fff 1.5px, transparent 2px), radial-gradient(color-mix(in srgb, var(--ep-accent) 35%, #fff) 1px, transparent 1.5px); background-size: 22px 22px, 13px 13px; background-position: 0 0, 6px 9px; }
+.ep-look-myspace-angel .ep-box { border: 2px dotted color-mix(in srgb, var(--ep-accent) 60%, #fff); border-radius: 14px; box-shadow: 0 0 0 4px #fff, 0 0 22px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.ep-look-myspace-angel .ep-box-title { text-align: center; text-shadow: 0 1px 2px color-mix(in srgb, var(--ep-heading) 70%, #000); background: linear-gradient(90deg, var(--ep-heading), color-mix(in srgb, var(--ep-heading) 60%, #fff), var(--ep-heading)); }
+.ep-look-myspace-angel .ep-name { font: 400 48px "Great Vibes", Georgia, serif; color: var(--ep-heading); text-shadow: 0 0 10px #fff, 0 0 18px color-mix(in srgb, var(--ep-accent) 60%, #fff); }
+.ep-look-myspace-angel .ep-avatar, .ep-look-myspace-angel .ep-friend-pic { border: 3px solid color-mix(in srgb, var(--ep-accent) 45%, #fff); border-radius: 14px; }
+.ep-look-myspace-angel .ep-button { border: 2px solid #fff; border-radius: 14px; }
+.ep-look-myspace-angel::before { content: ''; left: -6px; top: 4px; width: 70px; height: 70px; background-image: url(https://elsewhereos.online/app/web-treasures/glitter/fruit-strawberry-fruit-red-sparkle-gif.gif); }
+.ep-look-myspace-angel::after { content: ''; right: 0; top: 0; width: 96px; height: 96px; background-image: url(https://elsewhereos.online/app/web-treasures/gifs/girly-princess-princesscrowngif.gif); }
+
+/* Bubblegum Bloodbath: pink, sweet and a little bit horror. */
+.ep-look-bubblegum-bloodbath { background-image: radial-gradient(color-mix(in srgb, var(--ep-accent) 30%, #fff) 3px, transparent 3.5px); background-size: 28px 28px; }
+.ep-look-bubblegum-bloodbath .ep-box { border: 3px solid var(--ep-accent); border-radius: 16px; box-shadow: 0 6px 0 var(--ep-accent); margin-bottom: 18px; }
+.ep-look-bubblegum-bloodbath .ep-box-title { position: relative; padding: 6px 12px 8px; font: 400 21px Creepster, Impact, sans-serif; letter-spacing: .06em; text-shadow: 2px 2px 0 var(--ep-accent); }
+.ep-look-bubblegum-bloodbath .ep-box-title::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 12px; background: radial-gradient(circle at 8px 0, var(--ep-heading) 7px, transparent 8px) 0 0 / 34px 12px repeat-x; }
+.ep-look-bubblegum-bloodbath .ep-name { font: 400 44px Creepster, Impact, sans-serif; color: var(--ep-heading); text-shadow: 3px 3px 0 var(--ep-accent); letter-spacing: .03em; }
+.ep-look-bubblegum-bloodbath .ep-avatar, .ep-look-bubblegum-bloodbath .ep-friend-pic { border: 3px solid var(--ep-accent); border-radius: 14px; }
+.ep-look-bubblegum-bloodbath .ep-button { border-radius: 14px; background: var(--ep-accent); }
+.ep-look-bubblegum-bloodbath::after { content: ''; right: 8px; top: 4px; width: 90px; height: 90px; transform: rotate(8deg); background-image: url(https://elsewhereos.online/app/web-treasures/gifs/horror-bloody-heart-newspaper-blood-scary-halloween.webp); }
+
+/* Dead Signal: green-on-black terminal with scanlines and a glitchy name. */
+.ep-look-dead-signal { font-family: "Share Tech Mono", "Courier New", monospace; background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ep-accent) 6%, transparent) 0 2px, transparent 2px 4px); }
+.ep-look-dead-signal .ep-box { border: 1px solid var(--ep-accent); border-radius: 0; box-shadow: 0 0 14px color-mix(in srgb, var(--ep-accent) 35%, transparent); }
+.ep-look-dead-signal .ep-box-title { color: var(--ep-bg); font: 400 19px VT323, "Courier New", monospace; text-shadow: none; background: var(--ep-accent); }
+.ep-look-dead-signal .ep-box-title::before { content: '> '; }
+.ep-look-dead-signal .ep-name { font: 400 40px VT323, "Courier New", monospace; color: var(--ep-accent); text-shadow: 3px 0 #ff2bd6, -3px 0 #2bd9ff; }
+.ep-look-dead-signal .ep-avatar, .ep-look-dead-signal .ep-friend-pic { border: 1px solid var(--ep-accent); border-radius: 0; filter: grayscale(1) sepia(1) hue-rotate(60deg) saturate(2.5); }
+.ep-look-dead-signal .ep-button { border: 1px solid var(--ep-accent); border-radius: 0; color: var(--ep-accent); background: transparent; }
+.ep-look-dead-signal .ep-guestbook li, .ep-look-dead-signal .ep-interests td { background: color-mix(in srgb, var(--ep-accent) 8%, var(--ep-panel)); border-radius: 0; }
+
+/* Frutiger Dreamscape: sky, grass, water and glassy bubble panels. */
+.ep-look-frutiger-dream { background: linear-gradient(#7fd4ff 0%, #bdf0ff 40%, #8de06a 41%, #3fae2e 66%, #1c8ad6 67%, #0b5fb0 100%) fixed; }
+.ep-look-frutiger-dream::before { content: ''; inset: 0; position: fixed; z-index: 0; background: radial-gradient(circle at 12% 20%, #ffffffaa 0 30px, transparent 31px), radial-gradient(circle at 88% 12%, #ffffff88 0 46px, transparent 47px), radial-gradient(circle at 80% 60%, #ffffff66 0 24px, transparent 25px), radial-gradient(circle at 6% 70%, #ffffff77 0 38px, transparent 39px); }
+.ep-look-frutiger-dream .ep-box { border: 1px solid #ffffffee; border-radius: 22px; background: color-mix(in srgb, var(--ep-panel) 70%, transparent); box-shadow: inset 0 1px 0 #fff, 0 10px 30px #0a3a5c40; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ep-look-frutiger-dream .ep-box-title, .ep-look-frutiger-dream.ep-layout-original .ep-box-title { color: #fff; border-color: #ffffffcc; margin: 8px 10px 10px; border-radius: 16px; font: 800 14px Nunito, "Segoe UI", sans-serif; background: linear-gradient(color-mix(in srgb, var(--ep-heading) 55%, #fff), var(--ep-heading)); text-shadow: 0 1px 1px #0004; }
+.ep-look-frutiger-dream .ep-name { font: 800 32px Nunito, "Segoe UI", sans-serif; color: var(--ep-heading); text-shadow: 0 2px 0 #fff; }
+.ep-look-frutiger-dream .ep-avatar, .ep-look-frutiger-dream .ep-friend-pic { border: 2px solid #fff; border-radius: 50%; box-shadow: 0 6px 16px #0a3a5c40; }
+.ep-look-frutiger-dream .ep-button { border: 1px solid #fff; border-radius: 16px; background: linear-gradient(#9cf07a, #3fae2e); }
+
+/* Pastel Kawaii: lilac checkerboard, rounded cards and cute stickers. */
+.ep-look-pastel-kawaii { font-family: Fredoka, Nunito, sans-serif; background-image: conic-gradient(color-mix(in srgb, var(--ep-heading) 18%, #fff) 25%, transparent 0 50%, color-mix(in srgb, var(--ep-heading) 18%, #fff) 0 75%, transparent 0); background-size: 40px 40px; }
+.ep-look-pastel-kawaii .ep-box { border: 3px solid color-mix(in srgb, var(--ep-heading) 35%, #fff); border-radius: 20px; box-shadow: 0 5px 0 color-mix(in srgb, var(--ep-heading) 35%, #fff); }
+.ep-look-pastel-kawaii .ep-box-title { color: var(--ep-ink); font: 700 15px Fredoka, sans-serif; text-shadow: 0 1px 0 #fff8; background: linear-gradient(90deg, #b8e8d6, color-mix(in srgb, var(--ep-heading) 40%, #fff), #ffc8e1); }
+.ep-look-pastel-kawaii .ep-name { font: 700 36px Fredoka, sans-serif; color: var(--ep-heading); }
+.ep-look-pastel-kawaii .ep-avatar, .ep-look-pastel-kawaii .ep-friend-pic { border: 3px dashed #ffc8e1; border-radius: 18px; }
+.ep-look-pastel-kawaii .ep-button { border: 2px solid #fff; border-radius: 16px; color: var(--ep-ink); background: #c8f2e2; }
+.ep-look-pastel-kawaii::before { content: ''; left: -4px; top: 2px; width: 74px; height: 74px; background-image: url(https://elsewhereos.online/app/web-treasures/gifs/food-cute-brown-and-pink-and-brown-cake-strawberry-strawberr.gif); }
+.ep-look-pastel-kawaii::after { content: ''; right: 2px; top: 2px; width: 86px; height: 70px; background-image: url(https://elsewhereos.online/app/web-treasures/gifs/animals-cats-cute-sleepy-kitty-kitten.gif); }
+
+/* Scene Kid: zebra stripes, neon and checkers. */
+.ep-look-scene-kid { background-image: repeating-linear-gradient(115deg, #fff 0 14px, #111 14px 30px, #fff 30px 38px, #111 38px 60px); padding-top: 34px; }
+.ep-look-scene-kid::before { content: ''; left: 0; right: 0; top: 4px; height: 22px; background: url(https://elsewhereos.online/app/web-treasures/dividers/dividers-red-and-black-checker-emo-alternative-sparkle-glitt.webp) center / auto 100% repeat-x; }
+.ep-look-scene-kid .ep-box { border: 3px solid var(--ep-heading); border-radius: 0; box-shadow: 6px 6px 0 var(--ep-accent); }
+.ep-look-scene-kid .ep-box-title { color: #111; font: 400 15px Bungee, Impact, sans-serif; text-shadow: none; border-bottom: 6px solid transparent; border-image: repeating-linear-gradient(90deg, #ffe600 0 18px, var(--ep-accent) 18px 36px, #2bd9ff 36px 54px) 6; }
+.ep-look-scene-kid .ep-name { font: 400 34px Bungee, Impact, sans-serif; color: var(--ep-heading); text-shadow: 3px 3px 0 var(--ep-accent); }
+.ep-look-scene-kid .ep-avatar, .ep-look-scene-kid .ep-friend-pic { border: 3px solid var(--ep-accent); border-radius: 0; }
+.ep-look-scene-kid .ep-button { border: 2px solid #fff; border-radius: 0; color: #111; background: var(--ep-accent); }
+@media (max-width: 720px) { .ep-look::before, .ep-look::after { transform: scale(.7); } }

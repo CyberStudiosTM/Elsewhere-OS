@@ -33,6 +33,8 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('brb.
   void import('./brb/BrbExe').then(({ default: BrbExe }) => createRoot(document.getElementById('root')!).render(<BrbExe />))
 } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('social-harness')) {
   void import('./social/SocialHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
+} else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('looks-harness')) {
+  void import('./profiles/LooksHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
 } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('designer-harness')) {
   void import('./profiles/DesignerHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
 } else if ((isWebApp() || isSocialWindow()) && /[?&](feed|forums|communities|notifications|people)(=|&|$)/.test(location.search)) {
