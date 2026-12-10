@@ -1,5 +1,6 @@
 import ToolbarDialogs from './components/ToolbarDialogs'
 import { openMediaPlayer } from './media/mediaWindow'
+import { openSocial } from './social/socialWindow'
 import { openBrb } from './brb/brbWindow'
 import BrbHost from './brb/BrbHost'
 import { openStudio } from './services/studioWindow'
@@ -20,7 +21,7 @@ import { accountKey, nudgeMessage, useCoreHistory } from './services/messagingCo
 import { cloud, lookupCloudProfiles, loadCloudFriends, watchCloudInbox, type CloudProfile } from './services/connectedClient'
 import { useDiscordProfilePhotoBroker } from './services/discordConnection'
 import XMessagesPanel from './components/XMessagesPanel'
-import { desktopNotice, desktopNotificationsEnabled, notificationPreviewsEnabled, setDesktopNotifications, setNotificationPreviews } from './services/desktopNotifications'
+import { allowWebNotifications, desktopNotice, desktopNotificationsEnabled, notificationPreviewsEnabled, setDesktopNotifications, setNotificationPreviews } from './services/desktopNotifications'
 import { getPinnedDiscordChannels, type GatewayMessage } from './services/discordBot'
 import DiscordConnectionPanel from './components/DiscordConnectionPanel'
 import SpotifyConnectionPanel from './components/SpotifyConnectionPanel'
@@ -30,6 +31,7 @@ import InstagramContactSettings, { INSTAGRAM_CONTACT_SETTINGS } from './componen
 import './components/InstagramContactSettings.css'
 import { listen } from '@tauri-apps/api/event'
 import { INSTAGRAM_OPEN } from './services/instagramWindow'
+import { onAppEvent } from './services/appEvents'
 import ConnectedMessenger from './components/ConnectedMessenger'
 import { openTreasureVault } from './services/treasureVaultDb'
 import { useLocalSession } from './services/localSession'
@@ -136,7 +138,8 @@ export default function SkinHost() {
     let stopOpen: (() => void) | undefined
     if (isTauri()) void listen('elsewhere:notifications:open', open)
       .then(unlisten => { if (disposed) unlisten(); else stopOpen = unlisten }).catch(console.error)
-    if (isTauri()) void listen<GatewayMessage>('elsewhere:discord:gateway-message', ({ payload }) => {
+    // Desktop: from the Rust bot. Elsewhere Web: from the browser bot (discordBotWeb.ts).
+    stop = onAppEvent<GatewayMessage>('elsewhere:discord:gateway-message', payload => {
       const message = payload.message
       if (payload.kind === 'MESSAGE_CREATE' && message?.author && !message.author.bot &&
         getPinnedDiscordChannels().some(channel => channel.id === message.channel_id)) {
@@ -147,7 +150,7 @@ export default function SkinHost() {
           preview: message.content || (message.attachments?.length ? 'Sent an attachment' : undefined),
         }).catch(console.error)
       }
-    }).then(unlisten => { if (disposed) unlisten(); else stop = unlisten }).catch(console.error)
+    })
     return () => { disposed = true; stop?.(); stopOpen?.(); window.removeEventListener('elsewhere:notifications:open', open) }
   }, [])
   useEffect(() => {
@@ -260,6 +263,7 @@ export default function SkinHost() {
       else {
         if (request.kind === 'skinmapper') { void openSkinMapper().catch(console.error); return }
         if (request.kind === 'pixel-doll') { void openPixelDoll().catch(console.error); return }
+        if (request.kind === 'social') { void openSocial(request.query || 'feed=').catch(console.error); return }
         if (request.kind === 'media-player') { void openMediaPlayer().catch(console.error); return }
         if (request.kind === 'brb') { void openBrb().catch(console.error); return }
         if (request.kind === 'profile') { void openProfile(request.handle || 'me', Boolean(request.edit)).catch(console.error); return }
@@ -377,15 +381,20 @@ export default function SkinHost() {
         <section className="ew-ig-connection" role="dialog" aria-modal="true" aria-label="Desktop notifications">
           <header><strong>Desktop notifications</strong><button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Close">×</button></header>
           <label><input type="checkbox" checked={notificationsEnabled} onChange={event => {
-            setDesktopNotifications(event.target.checked)
-            setNotificationsEnabled(event.target.checked)
+            const enabled = event.target.checked
+            setDesktopNotifications(enabled)
+            setNotificationsEnabled(enabled)
             setNotificationStatus('')
+            // Elsewhere Web: the browser has to allow notifications first.
+            if (enabled && !isTauri()) void allowWebNotifications().then(allowed => {
+              if (!allowed) setNotificationStatus('Your browser is blocking notifications for Elsewhere. Allow them in the site settings (the icon next to the address bar).')
+            })
           }} /> Show desktop notifications for new messages</label>
           <label><input type="checkbox" checked={notificationPreviews} onChange={event => {
             setNotificationPreviews(event.target.checked)
             setPreviews(event.target.checked)
           }} /> Show sender and message preview</label>
-          <fieldset className="ew-notification-style">
+          {isTauri() && <fieldset className="ew-notification-style">
             <legend>Pop-up style</legend>
             <label><input type="radio" name="ew-popup-style" checked={popupStyle === 'elsewhere'} onChange={() => {
               setNotificationStyle('elsewhere'); setPopupStyle('elsewhere')
@@ -393,8 +402,8 @@ export default function SkinHost() {
             <label><input type="radio" name="ew-popup-style" checked={popupStyle === 'windows'} onChange={() => {
               setNotificationStyle('windows'); setPopupStyle('windows')
             }} /> Windows notification</label>
-          </fieldset>
-          <button type="button" disabled={!notificationsEnabled || !isTauri()} onClick={() => {
+          </fieldset>}
+          <button type="button" disabled={!notificationsEnabled} onClick={() => {
             void desktopNotice('test', { sender: 'Elsewhere Messenger', preview: 'Your notification preview is enabled.' }).then(() => setNotificationStatus('Test sent.')).catch(error => setNotificationStatus(String(error)))
           }}>Send test notification</button>
           {notificationStatus && <p role="status">{notificationStatus}</p>}

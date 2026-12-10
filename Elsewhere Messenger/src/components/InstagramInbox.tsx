@@ -3,7 +3,10 @@ import TesterRequest from './TesterRequest'
 import { desktopNotice, desktopNotificationsEnabled } from '../services/desktopNotifications'
 import { historyCacheEnabled, setHistoryCacheEnabled, mergeCachedHistory, clearCachedHistory } from '../services/instagramHistoryCache'
 import { sendInstagramMediaRef } from '../services/instagramMediaSend'
-import { emit, emitTo, listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { listen } from '@tauri-apps/api/event'
+import { emitAppEvent as emit, emitAppEventTo as emitTo, onAppEvent } from '../services/appEvents'
+import { signInWithPopup } from '../services/webOAuth'
+import { forgetWebCredential, readWebCredential, saveWebCredential } from '../services/webCredentials'
 import { IG_LIVE_ACTIVITY, IG_BRIDGE_REQUEST, IG_BRIDGE_RESPONSE, IG_BRIDGE_CONNECTED, IG_BRIDGE_DISCONNECTED, IG_BRIDGE_ORIGINS, type IGBridgeRequest, type IGBridgeResponse } from '../services/instagramNativeBridge'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
@@ -13,7 +16,7 @@ import {
   type IGAccount, type IGThread, type IGMessage, type IGParticipant,
 } from '../services/instagramGraph'
 import './InstagramInbox.css'
-import { fetch as nativeFetch } from '@tauri-apps/plugin-http'
+import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { cloud } from '../services/connectedClient'
 import { INSTAGRAM_LOGIN_CONFIG_ID, META_APP_ID } from '../services/publicAppIds'
@@ -32,6 +35,18 @@ function externalLabel(t: IGThread, ownId: string) {
 }
 const INSTAGRAM_HELPER = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) || '').trim().replace(/\/$/, '') + '/functions/v1/elsewhere-instagram-auth'
 const INSTAGRAM_CALLBACK = 'elsewhere:instagram:oauth-callback'
+// Elsewhere's own helper function allows browser calls, so the web build uses the normal fetch.
+const nativeFetch = (url: string, init: RequestInit) => isTauri() ? tauriFetch(url, init) : fetch(url, init)
+type SavedInstagram = { token: string; accountId: string }
+// Desktop: the OS credential vault. Browser: this browser's storage, scoped to the Elsewhere account.
+const loadSavedInstagram = () => isTauri() ? invoke<SavedInstagram | null>('load_instagram_credential') : readWebCredential<SavedInstagram>('instagram')
+const keepInstagram = (credential: SavedInstagram) => isTauri() ? invoke('save_instagram_credential', { credential }) : saveWebCredential('instagram', credential)
+const dropInstagram = () => isTauri() ? invoke('forget_instagram_credential') : forgetWebCredential('instagram')
+/** Tells Elsewhere's helper where to send the sign-in back: the desktop app, the website, or local development. */
+function webStatePrefix() {
+  if (isTauri()) return ''
+  return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'dev_' : 'web_'
+}
 function randomState() {
   const bytes = crypto.getRandomValues(new Uint8Array(24))
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -128,10 +143,9 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
   useEffect(()=>{bridgeAccount.current=account},[account])
   useEffect(()=>{bridgeThreads.current=threads},[threads])
   useEffect(()=>{
-    if(!isTauri() || !integrated)return
-    let stop:UnlistenFn|undefined
+    if(!integrated)return
     let disposed=false
-    void listen<IGBridgeRequest>(IG_BRIDGE_REQUEST,async({payload})=>{
+    const stop=onAppEvent<IGBridgeRequest>(IG_BRIDGE_REQUEST,async payload=>{
       if(!IG_BRIDGE_ORIGINS.includes(payload.origin) || !/^[\w-]{1,120}$/.test(payload.requestId))return
       const response:IGBridgeResponse={requestId:payload.requestId,ok:false}
       try {
@@ -181,8 +195,8 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
         }else throw new Error('Unsupported Instagram operation.')
       }catch(e){response.error=e instanceof Error?e.message:'Instagram request failed'}
       if(!disposed)void emitTo(payload.origin,IG_BRIDGE_RESPONSE,response).catch(()=>{})
-    }).then(unlisten=>{if(disposed)unlisten();else stop=unlisten}).catch(console.error)
-    return()=>{disposed=true;stop?.()}
+    })
+    return()=>{disposed=true;stop()}
   },[integrated,enrichedThreads])
 
   useEffect(()=>{if(!integrated)return;const open=()=>setPanelOpen(true);window.addEventListener('elsewhere:instagram:manage',open);return()=>window.removeEventListener('elsewhere:instagram:manage',open)},[integrated])
@@ -221,7 +235,7 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
     setDraft('')
     setConnected(true)
     if (integrated) setAuto(true)
-    if(isTauri())void emit(IG_BRIDGE_CONNECTED).catch(()=>{})
+    void emit(IG_BRIDGE_CONNECTED).catch(()=>{})
     setStatus(`Authorized @${profile.username}; ${(page.data || []).length} API conversations loaded`)
     if (integrated) {
       void publishThreads(page.data || [], id, accessToken).then(() => emit(IG_BRIDGE_CONNECTED)).catch(() => {})
@@ -229,11 +243,11 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
   }, [integrated, publishThreads])
 
   useEffect(() => {
-    if (!integrated || !isTauri() || restoreStarted.current || ratePaused) return
+    if (!integrated || restoreStarted.current || ratePaused) return
     restoreStarted.current = true
     busyRef.current = true
     setBusy(true)
-    void invoke<{ token: string; accountId: string } | null>('load_instagram_credential').then(async saved => {
+    void loadSavedInstagram().then(async saved => {
       if (!saved) return
       setRemember(true)
       let savedToken = saved.token
@@ -242,7 +256,7 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
         const renewed = await refreshInstagramLoginToken(savedToken)
         if (renewed && renewed !== savedToken) {
           savedToken = renewed
-          await invoke('save_instagram_credential', { credential: { token: renewed, accountId: saved.accountId } })
+          await keepInstagram({ token: renewed, accountId: saved.accountId })
         }
       } catch { /* The current token still works until it expires. */ }
       tokenRef.current = savedToken
@@ -264,45 +278,39 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
   function connectWithInstagram() {
     void guard(async () => {
       if (!META_APP_ID || !INSTAGRAM_LOGIN_CONFIG_ID) throw new Error('Instagram connect isn’t set up in this build yet.')
-      if (!isTauri()) throw new Error('Open Elsewhere Messenger to connect Instagram.')
       const session = (await cloud?.auth.getSession())?.data.session
       if (!session) throw new Error('Sign in to your Elsewhere account first.')
       pendingLogin.current?.stop()
-      const state = randomState()
-      await invoke('start_instagram_oauth_callback')
-      const stop = await listen<string>(INSTAGRAM_CALLBACK, ({ payload }) => {
-        if (pendingLogin.current?.state !== state) return
-        pendingLogin.current.stop()
-        pendingLogin.current = null
-        const query = new URLSearchParams(payload.slice(payload.indexOf('?') + 1))
-        void guard(async () => {
-          if (query.get('state') !== state) throw new Error('Instagram sign-in didn’t match. Try connecting again.')
-          if (query.get('error')) throw new Error(query.get('error') === 'denied' ? 'Instagram connection was cancelled.' : 'Instagram couldn’t complete the sign-in. Try again.')
-          const code = query.get('code') || ''
-          const fresh = (await cloud?.auth.getSession())?.data.session
-          if (!fresh) throw new Error('Sign in to your Elsewhere account first.')
-          setStatus('Finishing Instagram sign-in…')
-          const response = await nativeFetch(INSTAGRAM_HELPER, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${fresh.access_token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code }),
-          })
-          const body = await response.json().catch(() => ({})) as { accessToken?: string; message?: string }
-          if (!response.ok || !body.accessToken) throw new Error(body.message || 'Instagram connect is temporarily unavailable.')
-          const instagramToken = body.accessToken
-          // Unified login returns a system-user token; find the Instagram account it was granted.
-          const owned = await identifyInstagramAccount(HOST, instagramToken)
-          setAccounts(owned)
-          const own = owned[0]
-          if (!own) throw new Error('Meta didn’t share an Instagram account. Connect again and choose your Instagram account when asked.')
-          tokenRef.current = instagramToken
-          setToken(instagramToken)
-          await openAccount(own.id, instagramToken)
-          if (integrated) await invoke('save_instagram_credential', { credential: { token: instagramToken, accountId: own.id } })
-          setRemember(true)
+      const state = webStatePrefix() + randomState()
+
+      // Both builds finish the same way once Meta's one-time code is back.
+      const finish = async (query: URLSearchParams) => {
+        if (query.get('state') !== state) throw new Error('Instagram sign-in didn’t match. Try connecting again.')
+        if (query.get('error')) throw new Error(query.get('error') === 'denied' ? 'Instagram connection was cancelled.' : 'Instagram couldn’t complete the sign-in. Try again.')
+        const code = query.get('code') || ''
+        const fresh = (await cloud?.auth.getSession())?.data.session
+        if (!fresh) throw new Error('Sign in to your Elsewhere account first.')
+        setStatus('Finishing Instagram sign-in…')
+        const response = await nativeFetch(INSTAGRAM_HELPER, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${fresh.access_token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
         })
-      })
-      pendingLogin.current = { state, stop }
+        const body = await response.json().catch(() => ({})) as { accessToken?: string; message?: string }
+        if (!response.ok || !body.accessToken) throw new Error(body.message || 'Instagram connect is temporarily unavailable.')
+        const instagramToken = body.accessToken
+        // Unified login returns a system-user token; find the Instagram account it was granted.
+        const owned = await identifyInstagramAccount(HOST, instagramToken)
+        setAccounts(owned)
+        const own = owned[0]
+        if (!own) throw new Error('Meta didn’t share an Instagram account. Connect again and choose your Instagram account when asked.')
+        tokenRef.current = instagramToken
+        setToken(instagramToken)
+        await openAccount(own.id, instagramToken)
+        if (integrated) await keepInstagram({ token: instagramToken, accountId: own.id })
+        setRemember(true)
+      }
+
       // Meta "Unified login": Facebook Login for Business with Elsewhere's Instagram configuration.
       const authorize = new URL('https://www.facebook.com/v27.0/dialog/oauth')
       authorize.searchParams.set('client_id', META_APP_ID)
@@ -311,6 +319,23 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
       authorize.searchParams.set('response_type', 'code')
       authorize.searchParams.set('override_default_response_type', 'true')
       authorize.searchParams.set('state', state)
+
+      if (!isTauri()) {
+        // Browser: Meta → Elsewhere's helper → this site's return page, in a popup.
+        setStatus('Finish signing in to Instagram in the pop-up window…')
+        const result = await signInWithPopup(authorize.toString(), state)
+        await finish(new URLSearchParams({ state: result.state, code: result.code, ...(result.error ? { error: result.error } : {}) }))
+        return
+      }
+
+      await invoke('start_instagram_oauth_callback')
+      const stop = await listen<string>(INSTAGRAM_CALLBACK, ({ payload }) => {
+        if (pendingLogin.current?.state !== state) return
+        pendingLogin.current.stop()
+        pendingLogin.current = null
+        void guard(() => finish(new URLSearchParams(payload.slice(payload.indexOf('?') + 1))))
+      })
+      pendingLogin.current = { state, stop }
       await openUrl(authorize.toString())
       setStatus('Finish signing in to Instagram in your browser…')
     })
@@ -336,8 +361,8 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
       await openAccount(id, key)
       if (integrated) {
         try {
-          if (remember) await invoke('save_instagram_credential', { credential: { token: key, accountId: id } })
-          else await invoke('forget_instagram_credential')
+          if (remember) await keepInstagram({ token: key, accountId: id })
+          else await dropInstagram()
         } catch (cause) { setError(String(cause)) }
       }
     })
@@ -466,7 +491,7 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
   // for contentless "new activity" signals that Meta's webhook writes for it.
   const [liveStatus, setLiveStatus] = useState('')
   useEffect(() => {
-    if (!integrated || !isTauri() || !connected || !account || !cloud) return
+    if (!integrated || !connected || !account || !cloud) return
     const client = cloud
     let alive = true
     let channel: ReturnType<typeof client.channel> | undefined
@@ -519,8 +544,8 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
     setThreads([]); setMessages([]); setSelected(null); setCursor(null); setDraft('')
     setConnected(false); setAuto(false); setStatus('Disconnected'); setError('')
     setRemember(false)
-    if (integrated && isTauri()) void invoke('forget_instagram_credential').catch(cause => setError(String(cause)))
-    if(isTauri())void emit(IG_BRIDGE_DISCONNECTED).catch(()=>{})
+    if (integrated) void dropInstagram().catch(cause => setError(String(cause)))
+    void emit(IG_BRIDGE_DISCONNECTED).catch(()=>{})
   }
 
   if(integrated){
@@ -550,7 +575,7 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
             </details>
           </> : <div className="ew-ig-actions"><button type="button" onClick={refresh} disabled={busy || ratePaused} title={ratePaused ? `Rate limit: ${rateMinutes} minute(s) remaining` : 'Refresh Instagram contacts'}>{ratePaused ? `Refresh paused (${rateMinutes}m)` : 'Refresh contacts'}</button>{cursor && <button type="button" disabled={busy || ratePaused} onClick={nextPage}>Load more conversations</button>}<button type="button" onClick={disconnect}>Disconnect</button></div>}
           {connected && liveStatus && <p className="ew-ig-note" role="status">{liveStatus}</p>}
-          <p className="ew-ig-note">Your Instagram sign-in is saved in Windows Credential Manager under your Elsewhere account. Disconnect removes it.</p>
+          <p className="ew-ig-note">{isTauri() ? 'Your Instagram sign-in is saved in your computer’s credential vault under your Elsewhere account. Disconnect removes it.' : 'Your Instagram sign-in is saved in this browser under your Elsewhere account. Disconnect removes it.'}</p>
           {error && <p role="alert" className="ew-ig-error">{error}</p>}
         </section>
       </div>}
@@ -558,14 +583,14 @@ export default function InstagramInbox({ integrated=false }: { integrated?:boole
   }
   return <main className={`ig-inbox ig-${theme}`}>
     <header className="ig-header"><span>✦</span><strong>Elsewhere Messenger · Instagram</strong><small>Unified Login API test</small></header>
-    <section className="ig-status"><span>{status}</span><span>{isTauri() ? 'Tauri native API connection' : 'Browser: API disabled'}</span></section>
+    <section className="ig-status"><span>{status}</span><span>{isTauri() ? 'Tauri native API connection' : 'Browser connection'}</span></section>
     {!connected ? <div className="ig-login">
       <h2>Instagram authorization checkpoint</h2>
       <p>For your existing Unified Login app. Connect with its <strong>system-user token</strong> on Facebook Graph. No Instagram website wrapper.</p>
       <form onSubmit={connect}>
         <label>Unified Login system-user access token<input type="password" autoComplete="off" spellCheck={false} value={token} onChange={e => setToken(e.target.value)} required placeholder="Paste privately on this computer" /></label>
         <label>Instagram account ID (optional, only to diagnose failed asset discovery)<input type="text" autoComplete="off" inputMode="numeric" value={manualId} onChange={e => setManualId(e.target.value)} placeholder="Leave blank for assigned account lookup" /></label>
-        <button type="submit" disabled={busy || !isTauri()}>{busy ? 'Checking Meta…' : 'Verify account & load real conversations'}</button>
+        <button type="submit" disabled={busy}>{busy ? 'Checking Meta…' : 'Verify account & load real conversations'}</button>
       </form>
       <p className="ig-muted">Access token remains in this window's memory only. Never share it in screenshots, chat, logs or GitHub.</p>
       <p className="ig-muted">If Meta returns 100/33, this checkpoint failed: the token has no access to the specified Instagram account object. Don't keep changing account IDs.</p>

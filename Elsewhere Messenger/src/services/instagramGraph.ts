@@ -1,5 +1,4 @@
-import { fetch as nativeFetch } from '@tauri-apps/plugin-http'
-import { isTauri } from '@tauri-apps/api/core'
+import { connectFetch as nativeFetch } from './connectFetch'
 
 // Elsewhere · Unified Login diagnostic + test adapter.
 // Intended for a system-user access token from Meta's Unified Login flow.
@@ -107,7 +106,6 @@ function safeConversationId(id: string) {
 }
 
 async function graphRequest<T>(token: string, path: string, method: 'GET' | 'POST', params?: Record<string, string>, body?: unknown): Promise<T> {
-  if (!isTauri()) throw new Error('Open Elsewhere in the native Tauri app for Meta API access.')
   if (!token.trim()) throw new Error('Connect Instagram first.')
   if (!/^\/[a-z0-9/_-]+$/i.test(path)) throw new Error('Unsupported Meta API path.')
   const url = new URL(apiBase(token) + path)
@@ -177,7 +175,7 @@ export async function identifyInstagramLogin(token: string): Promise<IGAccount> 
 
 /** Extends an Instagram Login token for another 60 days. Needs no app secret. */
 export async function refreshInstagramLoginToken(token: string): Promise<string | null> {
-  if (!isInstagramLoginToken(token) || !isTauri()) return null
+  if (!isInstagramLoginToken(token)) return null
   const url = new URL('https://graph.instagram.com/refresh_access_token')
   url.searchParams.set('grant_type', 'ig_refresh_token')
   url.searchParams.set('access_token', token.trim())
@@ -300,7 +298,7 @@ export async function sendInstagramImageUrl(token:string, account:string, recipi
 }
 
 export async function sendInstagramImageBlob(token:string, account:string, recipient:string, file:Blob, filename:string) {
-  if(!isTauri())throw new Error('Media upload requires the native desktop app.')
+
   if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type))throw new Error('Unsupported image format for this upload.')
   if(file.size<1 || file.size>8*1024*1024)throw new Error('Images must be smaller than 8 MB.')
   const form=new FormData()

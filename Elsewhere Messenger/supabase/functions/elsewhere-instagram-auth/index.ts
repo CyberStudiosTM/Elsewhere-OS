@@ -2,7 +2,8 @@
 // i.e. Facebook Login for Business with an Instagram configuration).
 //
 // GET  (Meta redirects the browser here): passes the one-time code to the
-//      Elsewhere app listening on this PC at 127.0.0.1:8766. The code is useless
+//      Elsewhere app listening on this PC at 127.0.0.1:8766 (or, for "web_" sign-ins, to
+//      elsewhereos.online/app/oauth-callback.html). The code is useless
 //      without the app secret, which never leaves this function.
 // POST (from a signed-in Elsewhere app): swaps the code for that person's own
 //      access token and returns it. Nothing is stored or logged.
@@ -33,13 +34,39 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 })
 
+// Where Meta's answer goes: the desktop app's loopback listener by default; Elsewhere Web when the
+// sign-in started there (state "web_…"), or local web development ("dev_…"). Fixed addresses only.
+const WEB_CALLBACK = 'https://elsewhereos.online/app/oauth-callback.html'
+const DEV_CALLBACK = 'http://localhost:5173/oauth-callback.html'
 function toApp(params: Record<string, string>) {
-  const target = new URL(APP_CALLBACK)
+  const state = params.state || ''
+  const target = new URL(state.startsWith('web_') ? WEB_CALLBACK : state.startsWith('dev_') ? DEV_CALLBACK : APP_CALLBACK)
   for (const [key, value] of Object.entries(params)) target.searchParams.set(key, value)
   return new Response(null, { status: 302, headers: { Location: target.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
 }
 
-Deno.serve(async request => {
+// Elsewhere Web (elsewhereos.online, and local development) may call this function from the browser.
+const WEB_ORIGINS = new Set(['https://elsewhereos.online', 'http://localhost:5173', 'http://127.0.0.1:5173'])
+function withCors(request: Request, response: Response) {
+  const origin = request.headers.get('Origin')
+  if (!origin || !WEB_ORIGINS.has(origin)) return response
+  const headers = new Headers(response.headers)
+  headers.set('Access-Control-Allow-Origin', origin)
+  headers.set('Vary', 'Origin')
+  return new Response(response.body, { status: response.status, headers })
+}
+function preflight(request: Request) {
+  const origin = request.headers.get('Origin')
+  if (!origin || !WEB_ORIGINS.has(origin)) return new Response(null, { status: 403 })
+  return new Response(null, { status: 204, headers: {
+    'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Max-Age': '600',
+  } })
+}
+
+Deno.serve(async request => request.method === 'OPTIONS' ? preflight(request) : withCors(request, await handle(request)))
+
+async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url)
   if (request.method === 'GET') {
     const state = url.searchParams.get('state') || ''
@@ -104,4 +131,4 @@ Deno.serve(async request => {
     // Codes and tokens are intentionally kept out of logs.
     return json(503, { message: 'Instagram connect is temporarily unavailable.' })
   }
-})
+}

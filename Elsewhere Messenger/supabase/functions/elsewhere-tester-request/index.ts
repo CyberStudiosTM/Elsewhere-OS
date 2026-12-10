@@ -38,7 +38,28 @@ function facebookProfile(value: string): string | null {
   } catch { return null }
 }
 
-Deno.serve(async request => {
+// Elsewhere Web (elsewhereos.online, and local development) may call this function from the browser.
+const WEB_ORIGINS = new Set(['https://elsewhereos.online', 'http://localhost:5173', 'http://127.0.0.1:5173'])
+function withCors(request: Request, response: Response) {
+  const origin = request.headers.get('Origin')
+  if (!origin || !WEB_ORIGINS.has(origin)) return response
+  const headers = new Headers(response.headers)
+  headers.set('Access-Control-Allow-Origin', origin)
+  headers.set('Vary', 'Origin')
+  return new Response(response.body, { status: response.status, headers })
+}
+function preflight(request: Request) {
+  const origin = request.headers.get('Origin')
+  if (!origin || !WEB_ORIGINS.has(origin)) return new Response(null, { status: 403 })
+  return new Response(null, { status: 204, headers: {
+    'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Max-Age': '600',
+  } })
+}
+
+Deno.serve(async request => request.method === 'OPTIONS' ? preflight(request) : withCors(request, await handle(request)))
+
+async function handle(request: Request): Promise<Response> {
   if (request.method !== 'POST') return json(405, { message: 'Unsupported request.' })
   if (!supabaseUrl || !publicKey || !adminKey) return json(503, { message: 'Tester requests aren’t set up yet.' })
   const jwt = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
@@ -96,4 +117,4 @@ Deno.serve(async request => {
   } catch {
     return json(503, { message: 'Your request couldn’t be sent right now. Try again in a minute.' })
   }
-})
+}

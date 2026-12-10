@@ -1,32 +1,27 @@
 import { useEffect, useState } from 'react'
-import { cloud } from '../services/connectedClient'
+import { useSocialAccount } from '../services/socialClient'
 import { journalImageUrl, journalLocalHref as appLink, journalWebUrl, readJournal, saveJournalEntry, unpublishJournalEntry, type Journal, type JournalEntry } from '../services/journal'
-import OnlineShell, { messengerHref } from './OnlineShell'
+import OnlineShell from './OnlineShell'
+import { messengerHref, postHref, profileHref as profileLink, social } from '../social/socialApi'
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const HANDLE = /^[a-z0-9_.]{3,30}$/
 const emptyDraft = { title: '', body: '', tags: '', image: '', alt: '' }
 const formatDate = (date: string) => new Date(date).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
-const profileLink = (handle: string) => `/profile.html?u=${encodeURIComponent(handle)}`
 
 export default function JournalApp() {
   const params = new URLSearchParams(location.search)
   const handle = params.get('journal')?.trim().toLowerCase() || null
   const entryId = params.get('entry')
   const valid = (!handle || HANDLE.test(handle)) && (!entryId || UUID.test(entryId))
-  const [account, setAccount] = useState<string | null | undefined>(undefined)
+  const account = useSocialAccount()
   const [journal, setJournal] = useState<Journal | null>(null)
   const [error, setError] = useState('')
   const [loadingMore, setLoadingMore] = useState(false)
   const [generation, setGeneration] = useState(0)
   const [journalAccount, setJournalAccount] = useState<string | null | undefined>(undefined)
   const [linkCopied, setLinkCopied] = useState(false)
-
-  useEffect(() => {
-    if (!cloud) { setAccount(null); return }
-    const { data } = cloud.auth.onAuthStateChange((_event, session) => setAccount(session?.user.id ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [])
+  const [shared, setShared] = useState<string | null>(null)
 
   useEffect(() => {
     if (account === undefined || !valid) return
@@ -96,6 +91,12 @@ export default function JournalApp() {
           setLinkCopied(true)
         } catch { setError('Copy the entry link from your address bar.') }
       }}>{linkCopied ? 'Link copied' : 'Copy entry link'}</button>
+      {account && (shared ? <a href={postHref(shared)}>Shared to your feed ✦ view post</a>
+        : <button type="button" onClick={async () => {
+          const note = window.prompt('Add a note to share with it (optional):', '')
+          if (note === null) return
+          try { setShared(await social.share(note, { journal: entry.id })) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Please try again.') }
+        }}>♻ Reblog to my feed</button>)}
     </article> : <section className="ew-online-card">
       <h2>Archive</h2>
       <JournalList entries={details.entries} handle={handle} />

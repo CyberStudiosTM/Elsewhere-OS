@@ -59,6 +59,7 @@ import {
 import { openSignupPage, signInMain, signOutMain } from './services/mainAccount'
 import { elsewherePersonId, useElsewhereChat } from './services/elsewhereNativeBridge'
 import { lastSavedAccountEmail } from './services/connectedClient'
+import { openWebHomeFeed, useSavedPassword } from './services/savedPassword'
 
 import ClassicPresenceSelect from './components/ClassicPresenceSelect'
 import {
@@ -304,6 +305,7 @@ function App({
 
   const webApp = isWebApp()
   const loginMain = (nativeMain || webApp) && !session.signedIn
+  const savedPassword = useSavedPassword(loginMain, (email, password) => { setLoginEmail(email); setLoginPassword(password) })
 
   const coreOwner = nativeMain || webApp
     ? accountKey(
@@ -930,8 +932,9 @@ function App({
       if (loginBusy) return
       setLoginBusy(true)
       setLoginError('')
-      void signInMain(loginEmail, loginPassword, status, session.remember)
-        .then(() => setLoginPassword(''))
+      const email = loginEmail, password = loginPassword
+      void signInMain(email, password, status, session.remember)
+        .then(() => { void savedPassword.afterSignIn(email, password); setLoginPassword(''); if (webApp) void openWebHomeFeed() })
         .catch(error => setLoginError(error instanceof Error ? error.message : String(error)))
         .finally(() => setLoginBusy(false))
 
@@ -1269,10 +1272,16 @@ function insertEmoticon(code: string) {
                     Remember me
                   </label>
 
-                  <label className="em-check-label">
-                    <input type="checkbox" disabled />
-                    Remember my password
-                  </label>
+                  {savedPassword.available && (
+                    <label className="em-check-label">
+                      <input
+                        type="checkbox"
+                        checked={savedPassword.remember}
+                        onChange={(event) => savedPassword.toggle(event.target.checked)}
+                      />
+                      Remember my password
+                    </label>
+                  )}
 
                   <label className="em-check-label">
                     <input

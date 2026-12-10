@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Elsewhere · connecting…</title></head>
+<body style="font: 15px Tahoma, 'Segoe UI', sans-serif; background: #cbe9ff; color: #1b3048; text-align: center; padding: 48px 16px">
+<p id="note">Connecting to Elsewhere…</p>
+<script>
+  // Sign-in return page for Elsewhere Web (Spotify, X, Discord, Instagram).
+  // It hands the sign-in result to the Elsewhere tab that opened it (same site only), then closes.
+  // The code is useless on its own: only that tab holds the secret half (PKCE verifier) or a signed-in session.
+  (function () {
+    var params = new URLSearchParams(location.search)
+    var result = { type: 'elsewhere-oauth', state: params.get('state') || '', code: params.get('code') || '', error: params.get('error') || '' }
+    history.replaceState(null, '', location.pathname)
+    try {
+      if (window.opener && window.opener !== window) {
+        window.opener.postMessage(result, location.origin)
+        window.close()
+        document.getElementById('note').textContent = 'Connected. You can close this window.'
+        return
+      }
+    } catch (e) { /* fall through */ }
+    // No Elsewhere window to hand the result to (the sign-in opened in a normal tab). The one-time code
+    // is useless here, so it's dropped; the person just goes back and connects again with pop-ups allowed.
+    var back = './'
+    try { var saved = sessionStorage.getItem('elsewhere.oauth.return'); if (saved && saved.charAt(0) === '/') back = saved } catch (e) { /* storage blocked */ }
+    var note = document.getElementById('note')
+    note.textContent = 'This sign-in opened in a normal tab, so Elsewhere couldn’t finish it. Go back to Elsewhere, allow pop-ups for this site, and connect again. '
+    var link = document.createElement('a')
+    link.href = back
+    link.textContent = 'Back to Elsewhere'
+    note.appendChild(link)
+  })()
+</script>
+</body></html>

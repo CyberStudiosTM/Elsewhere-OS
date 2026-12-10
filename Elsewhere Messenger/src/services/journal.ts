@@ -1,4 +1,5 @@
-import { cloud } from './connectedClient'
+import { isTauri } from '@tauri-apps/api/core'
+import { socialClient } from './socialClient'
 
 export const journalWebUrl = (handle?: string, entry?: string) => {
   const params = new URLSearchParams({ journal: handle ?? '' })
@@ -8,8 +9,9 @@ export const journalWebUrl = (handle?: string, entry?: string) => {
 
 export function journalLocalHref(handle?: string, entry?: string) {
   const params = new URL(journalWebUrl(handle, entry)).searchParams
-  if (import.meta.env.DEV) params.set('web', '1')
-  return (import.meta.env.DEV ? '' : import.meta.env.BASE_URL + 'community.html') + '?' + params
+  const inApp = isTauri()
+  if (import.meta.env.DEV && !inApp) params.set('web', '1')
+  return (import.meta.env.DEV || inApp ? '' : import.meta.env.BASE_URL + 'community.html') + '?' + params
 }
 
 export type JournalDraft = { title: string; body: string; tags: string[]; image_url: string | null; image_alt: string }
@@ -21,8 +23,9 @@ export type Journal = {
 } | { status: 'missing' | 'sign_in' | 'profile_required' }
 
 async function call<T>(name: string, args: Record<string, unknown>): Promise<T> {
-  if (!cloud) throw new Error('Elsewhere Accounts are unavailable in this build.')
-  const { data, error } = await cloud.rpc(name, args)
+  const db = socialClient()
+  if (!db) throw new Error('Elsewhere Accounts are unavailable in this build.')
+  const { data, error } = await db.rpc(name, args)
   if (error) {
     if (error.code === 'PGRST202') throw new Error('Journals are coming soon.')
     throw new Error(error.message)

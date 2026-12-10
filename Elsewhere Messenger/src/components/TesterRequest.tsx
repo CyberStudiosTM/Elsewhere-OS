@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
-import { fetch as nativeFetch } from '@tauri-apps/plugin-http'
+import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { cloud } from '../services/connectedClient'
 
 // While Meta hasn't approved the app, only people with a Tester role on the Meta app can
@@ -30,7 +30,9 @@ export default function TesterRequest() {
   async function send() {
     setError('')
     setMessage('')
-    if (!cloud || !isTauri()) { setError('Requests work in the Elsewhere Messenger app.'); return }
+    if (!cloud) { setError('Elsewhere Accounts are unavailable right now.'); return }
+    // Elsewhere's own helper allows browser calls, so the web build uses the normal fetch.
+    const nativeFetch = (url: string, init: RequestInit) => isTauri() ? tauriFetch(url, init) : fetch(url, init)
     setBusy(true)
     try {
       const session = (await cloud.auth.getSession()).data.session

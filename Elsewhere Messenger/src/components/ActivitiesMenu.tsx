@@ -23,6 +23,7 @@ export default function ActivitiesMenu({ anchor, skin, onClose }: { anchor: HTML
   const left = Math.max(4, Math.min(box.left, window.innerWidth - 200))
   return <div ref={menu} className={`ew-activities-menu ew-activities-${skin}`} role="menu" aria-label="Activities"
     style={{ top: box.bottom + 2, left }}>
+    <button type="button" role="menuitem" onClick={() => { onClose(); toolbarAction({ kind: 'social', query: 'feed=' }) }} title="Posts, forums, journals and profiles">Elsewhere Home…</button>
     {studio
       ? <button type="button" role="menuitem" onClick={() => { onClose(); toolbarAction({ kind: 'photo' }) }}>Creative Studio… <span>(beta)</span></button>
       : <button type="button" role="menuitem" disabled title="Coming soon">Creative Studio <span>(coming soon)</span></button>}

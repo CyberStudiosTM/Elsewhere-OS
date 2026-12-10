@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { journalLocalHref, journalWebUrl } from '../services/journal'
-import { openUrl } from '@tauri-apps/plugin-opener'
+import { toolbarAction } from '../services/toolbarActions'
 import { isWebApp } from '../services/webApp'
 import {
   createWebring, getHome, joinWebring, leaveWebring, manageWebring, myWebrings, randomProfile, searchProfiles, setDiscovery, setProfileSaved,
@@ -47,8 +47,11 @@ export default function HomeApp({ onOpen, onError }: { onOpen: (handle: string) 
       <div><b>{home?.requests ?? '…'}</b><span>friend requests waiting</span></div>
       <div><b>{home?.saved.length ?? '…'}</b><span>saved profiles</span></div>
       <button type="button" onClick={() => onOpen('me')}>View my profile</button>
-      {isTauri() ? <button type="button" onClick={() => void openUrl(journalWebUrl()).catch(fail)}>My Journal</button>
-        : <a href={isWebApp() ? journalLocalHref() : journalWebUrl()}>My Journal</a>}
+      {isTauri() ? <>
+        <button type="button" onClick={() => toolbarAction({ kind: 'social', query: 'journal=' })}>My Journal</button>
+        <button type="button" onClick={() => toolbarAction({ kind: 'social', query: 'feed=' })}>Elsewhere Home</button>
+        <button type="button" onClick={() => toolbarAction({ kind: 'social', query: 'communities=' })}>Communities</button>
+      </> : <a href={isWebApp() ? journalLocalHref() : journalWebUrl()}>My Journal</a>}
       {isWebApp() && <>
         <a href={import.meta.env.DEV ? '?web=1&feed=' : import.meta.env.BASE_URL + 'community.html?feed='}>Community Feed</a>
         <a href={import.meta.env.DEV ? '?web=1&forums=' : import.meta.env.BASE_URL + 'community.html?forums='}>Forums</a>

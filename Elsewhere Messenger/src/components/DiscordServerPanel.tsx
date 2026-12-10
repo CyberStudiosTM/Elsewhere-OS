@@ -1,7 +1,7 @@
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { useEffect, useRef, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
-import { listen } from '@tauri-apps/api/event'
+import { onAppEvent } from '../services/appEvents'
 import { connectDiscordBot, restoreDiscordBot, disconnectDiscordBot, getDiscordGuilds, getDiscordChannels, getDiscordMessages, sendDiscordMessage, type BotGuild, type BotChannel, type BotMessage, pinDiscordChannel, unpinDiscordChannel, usePinnedDiscordChannels } from '../services/discordBot'
 import './DiscordServerPanel.css'
 
@@ -30,20 +30,15 @@ export default function DiscordServerPanel({clientId}:{clientId:string}) {
   const invite = /^\d{15,25}$/.test(clientId) ? `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot%20applications.commands&permissions=68608` : ''
 
   useEffect(()=>{
-    let disposed=false
-    let unlisten:(()=>void)|undefined
-    void listen<string>('elsewhere:discord:gateway-status',e=>{if(!disposed)setGateway(e.payload)}).then(fn=>{if(disposed)fn();else unlisten=fn}).catch(()=>{})
-    return ()=>{disposed=true;unlisten?.()}
+    return onAppEvent<string>('elsewhere:discord:gateway-status',status=>setGateway(status))
   },[])
   useEffect(()=>{
     if(!channel)return
-    let disposed=false;let unlisten:(()=>void)|undefined
-    void listen<{kind:string;message:BotMessage}>('elsewhere:discord:gateway-message',e=>{
-      if(e.payload.message?.channel_id!==channel)return
-      const {kind,message}=e.payload
+    return onAppEvent<{kind:string;message:BotMessage}>('elsewhere:discord:gateway-message',payload=>{
+      if(payload.message?.channel_id!==channel)return
+      const {kind,message}=payload
       setMessages(prev=>kind==='MESSAGE_DELETE'?prev.filter(m=>m.id!==message.id):[...prev.filter(m=>m.id!==message.id),message].sort((a,b)=>a.id.localeCompare(b.id)))
-    }).then(fn=>{if(disposed)fn();else unlisten=fn}).catch(()=>{})
-    return()=>{disposed=true;unlisten?.()}
+    })
   },[channel])
 
   async function run(action:()=>Promise<void>) {setBusy(true);setError('');try{await action()}catch(e){setError(String(e))}finally{setBusy(false)}}
@@ -60,7 +55,7 @@ export default function DiscordServerPanel({clientId}:{clientId:string}) {
     }
   })
   useEffect(() => {
-    if (!isTauri() || restored.current) return
+    if (restored.current) return
     restored.current = true
     void restore()
   }, [])
@@ -89,8 +84,8 @@ export default function DiscordServerPanel({clientId}:{clientId:string}) {
     <p>Messages in this section are sent as the <strong>Elsewhere bot</strong>, not from your personal account. Personal DMs and friends are not available through this connection.</p>
     {invite&&<p><a href={invite} onClick={e=>{e.preventDefault();void openUrl(invite).catch(err=>setError(String(err)))}}>Install the Elsewhere bot in a server you manage</a> · requires server management permission</p>}
     {!bot ? <div className="ew-discord-bot-login"><label htmlFor="ew-bot-token">Bot token</label><input id="ew-bot-token" type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/>
-      {/Windows/.test(navigator.userAgent) && <label><input type="checkbox" checked={remember}
-        onChange={event => setRemember(event.target.checked)} /> Remember this bot on this PC</label>}
+      <label><input type="checkbox" checked={remember}
+        onChange={event => setRemember(event.target.checked)} /> {isTauri() ? 'Remember this bot on this computer' : 'Remember this bot in this browser'}</label>
       {restoreFailed && <button type="button" disabled={busy} onClick={() => void restore()}>Retry saved bot</button>}
       {restoreFailed && <button type="button" disabled={busy} onClick={() => void run(async () => {
         await disconnectDiscordBot()

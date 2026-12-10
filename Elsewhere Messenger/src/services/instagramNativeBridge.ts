@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
-import { emitTo, listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { emitAppEventTo, onAppEvent } from './appEvents'
 import type { IGMessage, IGThread } from './instagramGraph'
 import type { MediaRef } from './messengerMedia'
 
@@ -62,21 +62,22 @@ export function useNativeInstagram(selectedContact:string|null) {
   const mounted=useRef(true)
   useEffect(()=>{
     mounted.current=true
-    if(!isTauri()) return ()=>{mounted.current=false}
-    let stop:UnlistenFn|undefined
+    let stop:(()=>void)|undefined
     let disposed=false
-    void import('@tauri-apps/api/window').then(async({getCurrentWindow})=>{
-      const label=getCurrentWindow().label
-      if(!IG_BRIDGE_ORIGINS.includes(label as IGBridgeOrigin))return
-      const unlisten=await listen<IGBridgeResponse>(IG_BRIDGE_RESPONSE,({payload})=>{
+    // Desktop: each window has its own label. Elsewhere Web: one page, which acts as 'main'.
+    const attach=(label:string)=>{
+      if(disposed||!IG_BRIDGE_ORIGINS.includes(label as IGBridgeOrigin))return
+      stop=onAppEvent<IGBridgeResponse>(IG_BRIDGE_RESPONSE,payload=>{
         const item=pending.current.get(payload.requestId)
         if(!item)return
         pending.current.delete(payload.requestId)
         window.clearTimeout(item.timer)
         item.resolve(payload)
       })
-      if(disposed)unlisten();else {stop=unlisten;origin.current=label as IGBridgeOrigin}
-    }).catch(()=>{})
+      origin.current=label as IGBridgeOrigin
+    }
+    if(isTauri()) void import('@tauri-apps/api/window').then(({getCurrentWindow})=>attach(getCurrentWindow().label)).catch(()=>{})
+    else attach('main')
     return ()=>{
       disposed=true;mounted.current=false;stop?.()
       for(const item of pending.current.values()) {window.clearTimeout(item.timer);item.reject(new Error('Instagram view closed'))}
@@ -84,7 +85,6 @@ export function useNativeInstagram(selectedContact:string|null) {
     }
   },[])
   const request=useCallback(async(action:IGBridgeAction,threadId?:string,text?:string,media?:MediaRef,replyToMid?:string):Promise<IGBridgeResponse>=>{
-    if(!isTauri()) throw new Error('Instagram is available in the native desktop app.')
     const from=origin.current
     if(!from) throw new Error('Instagram bridge is initializing. Try again.')
     const requestId=from+'-'+crypto.randomUUID()
@@ -95,7 +95,7 @@ export function useNativeInstagram(selectedContact:string|null) {
       },20000)
       pending.current.set(requestId,{resolve,reject,timer})
     })
-    try {await emitTo('main',IG_BRIDGE_REQUEST,{requestId,origin:from,action,threadId,text,media,replyToMid} satisfies IGBridgeRequest)}
+    try {await emitAppEventTo('main',IG_BRIDGE_REQUEST,{requestId,origin:from,action,threadId,text,media,replyToMid} satisfies IGBridgeRequest)}
     catch {const item=pending.current.get(requestId);if(item){window.clearTimeout(item.timer);pending.current.delete(requestId)};throw new Error('Open Instagram Connection in Elsewhere Tools and authorize your account.')}
     const result=await response
     if(!result.ok) throw new Error(result.error||'Meta request failed')
@@ -165,33 +165,25 @@ export function useNativeInstagram(selectedContact:string|null) {
     finally{setSending(false)}
   },[request,loadMessages,sending])
   useEffect(()=>{
-    if(!isTauri())return
     // Wait for the listener and origin to become ready before initial request.
     const timer=window.setInterval(()=>{if(origin.current){void refreshThreads();window.clearInterval(timer)}},500)
     const poll=window.setInterval(()=>{if(origin.current && !document.hidden) void refreshThreads()},180000)
-    let stopConnected:UnlistenFn|undefined
-    let stopDisconnected:UnlistenFn|undefined
-    let disposed=false
-    void listen(IG_BRIDGE_CONNECTED,()=>{void refreshThreads()}).then(unlisten=>{if(disposed)unlisten();else stopConnected=unlisten}).catch(()=>{})
-    void listen(IG_BRIDGE_DISCONNECTED,()=>{setConnected(false);setThreads([]);setMessages([]);setAccount('');setAccountName('');setAccountPhoto(undefined)}).then(unlisten=>{if(disposed)unlisten();else stopDisconnected=unlisten}).catch(()=>{})
-    return ()=>{disposed=true;stopConnected?.();stopDisconnected?.();window.clearInterval(timer);window.clearInterval(poll)}
+    const stopConnected=onAppEvent(IG_BRIDGE_CONNECTED,()=>{void refreshThreads()})
+    const stopDisconnected=onAppEvent(IG_BRIDGE_DISCONNECTED,()=>{setConnected(false);setThreads([]);setMessages([]);setAccount('');setAccountName('');setAccountPhoto(undefined)})
+    return ()=>{stopConnected();stopDisconnected();window.clearInterval(timer);window.clearInterval(poll)}
   },[refreshThreads])
   useEffect(()=>{setMessages([]);if(selected&&connected)void loadMessages(selected).catch(e=>setError(String(e)))},[selected,connected,loadMessages])
   useEffect(()=>{if(!selected||!connected)return;const timer=window.setInterval(()=>{if(!document.hidden)void loadMessages(selected).catch(()=>{})},180000);return()=>window.clearInterval(timer)},[selected,connected,loadMessages])
   // Instant updates: the main window relays Meta's "new message" signal. Reload now, and once more a few
   // seconds later in case Meta's history isn't updated yet when the signal arrives.
   useEffect(()=>{
-    if(!isTauri())return
-    let stop:UnlistenFn|undefined
-    let disposed=false
     const timers:number[]=[]
     const reload=()=>{
       if(selected&&connected)void loadMessages(selected).catch(()=>{})
       else void refreshThreads()
     }
-    void listen(IG_LIVE_ACTIVITY,()=>{reload();timers.push(window.setTimeout(reload,4000))})
-      .then(unlisten=>{if(disposed)unlisten();else stop=unlisten}).catch(()=>{})
-    return ()=>{disposed=true;stop?.();timers.forEach(timer=>window.clearTimeout(timer))}
+    const stop=onAppEvent(IG_LIVE_ACTIVITY,()=>{reload();timers.push(window.setTimeout(reload,4000))})
+    return ()=>{stop();timers.forEach(timer=>window.clearTimeout(timer))}
   },[selected,connected,loadMessages,refreshThreads])
   return {account,accountName,accountPhoto,threads,messages,connected,error,sending,refreshThreads,loadMessages,sendText,sendMedia}
 }

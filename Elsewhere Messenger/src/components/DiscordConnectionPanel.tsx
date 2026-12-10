@@ -4,17 +4,23 @@ import { useEffect, useRef, useState } from 'react'
 import { isTauri, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
+import { connectFetch as tauriFetch } from '../services/connectFetch'
+import { oauthRedirect, signInWithPopup } from '../services/webOAuth'
+import { forgetWebCredential, readWebCredential, saveWebCredential } from '../services/webCredentials'
 import { clearDiscordConnection, setDiscordConnection, useDiscordConnection, type DiscordGuild, type DiscordIdentity } from '../services/discordConnection'
 import './DiscordConnectionPanel.css'
 
-const CALLBACK = 'http://127.0.0.1:8765/discord/callback'
+const CALLBACK = oauthRedirect('http://127.0.0.1:8765/discord/callback')
 const KEY = 'elsewhere.discord.public-client-id'
 const DISCORD_API = 'https://discord.com/api/v10'
 
 type Pending = { state: string; verifier: string; clientId: string; remember: boolean }
 type SavedAccount = { clientId: string; refreshToken: string }
 type DiscordAuth = { access_token?: string; refresh_token?: string }
+// Desktop: the OS credential vault. Browser: this browser's storage, scoped to the Elsewhere account.
+const loadSaved = () => isTauri() ? invoke<SavedAccount | null>('load_discord_account') : readWebCredential<SavedAccount>('discord-account')
+const keepSaved = (credential: SavedAccount) => isTauri() ? invoke('save_discord_account', { credential }) : saveWebCredential('discord-account', credential)
+const dropSaved = () => isTauri() ? invoke('forget_discord_account') : forgetWebCredential('discord-account')
 function randomString(size = 32): string {
   const bytes = crypto.getRandomValues(new Uint8Array(size))
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
@@ -30,7 +36,7 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
   const [authorizationUrl, setAuthorizationUrl] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [remember, setRemember] = useState(() => /Windows/.test(navigator.userAgent))
+  const [remember, setRemember] = useState(() => isTauri() && /Windows|Mac/.test(navigator.userAgent))
   const [remembered, setRemembered] = useState(false)
   const [restoreFailed, setRestoreFailed] = useState(false)
   const restored = useRef(false)
@@ -44,11 +50,11 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
   }, [])
 
   useEffect(() => {
-    if (!isTauri()) return
     if (!restored.current) {
       restored.current = true
       void restoreAccount()
     }
+    if (!isTauri()) return
     let disposed = false
     let unlisten: undefined | (() => void)
     void listen<string>('elsewhere:discord:oauth-callback', event => {
@@ -95,7 +101,7 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
     setError('')
     setRestoreFailed(false)
     try {
-      const saved = await invoke<SavedAccount | null>('load_discord_account')
+      const saved = await loadSaved()
       if (!saved) return
       setClientId(saved.clientId)
       setRemember(true)
@@ -104,7 +110,7 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
         grant_type: 'refresh_token', client_id: saved.clientId, refresh_token: saved.refreshToken,
       })
       if (auth.refresh_token && auth.refresh_token !== saved.refreshToken) {
-        await invoke('save_discord_account', { credential: { clientId: saved.clientId, refreshToken: auth.refresh_token } })
+        await keepSaved({ clientId: saved.clientId, refreshToken: auth.refresh_token })
       }
       await loadIdentity(auth.access_token!)
     } catch (cause) {
@@ -124,7 +130,7 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
     setBusy(true)
     setError('')
     try {
-      await invoke('forget_discord_account')
+      await dropSaved()
       clearDiscordConnection()
       setAuthorizationUrl('')
       setRemembered(false)
@@ -136,12 +142,13 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
   async function start() {
     if (busyRef.current) return
     setError('')
-    if (!isTauri()) { setError('Discord connection requires the native Elsewhere app.'); return }
     const id = clientId.trim()
     if (!/^\d{15,25}$/.test(id)) { setError('Enter the public Application ID from Discord Developer Portal.'); return }
     try {
-      const redirect = await invoke<string>('start_discord_oauth_callback')
-      if (redirect !== CALLBACK) throw new Error('Unexpected callback address.')
+      if (isTauri()) {
+        const redirect = await invoke<string>('start_discord_oauth_callback')
+        if (redirect !== CALLBACK) throw new Error('Unexpected callback address.')
+      }
       const verifier = randomString(48)
       const state = randomString(24)
       const challenge = await pkceChallenge(verifier)
@@ -150,6 +157,12 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
       const params = new URLSearchParams({ client_id: id, response_type: 'code', redirect_uri: CALLBACK,
         scope: 'identify guilds', state, code_challenge: challenge, code_challenge_method: 'S256' })
       const url = `https://discord.com/oauth2/authorize?${params}`
+      if (!isTauri()) {
+        // Browser: sign in in a popup, then finish exactly like the desktop callback does.
+        const result = await signInWithPopup(url, state)
+        await finishCallback('/discord/callback?' + new URLSearchParams({ state: result.state, code: result.code, error: result.error }))
+        return
+      }
       setAuthorizationUrl(url)
       // Open the system browser by user action when available; a copyable link remains.
       await openUrl(url)
@@ -180,8 +193,8 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
       try {
         if (attempt.remember) {
           if (!auth.refresh_token) throw new Error('Discord linked this session but returned no refresh token to save.')
-          await invoke('save_discord_account', { credential: { clientId: attempt.clientId, refreshToken: auth.refresh_token } })
-        } else await invoke('forget_discord_account')
+          await keepSaved({ clientId: attempt.clientId, refreshToken: auth.refresh_token })
+        } else await dropSaved()
         setRemembered(attempt.remember)
       } catch (cause) { saveError = cause instanceof Error ? cause.message : String(cause) }
       await loadIdentity(auth.access_token!)
@@ -215,7 +228,9 @@ export default function DiscordConnectionPanel({ open, onClose }: { open: boolea
             {remembered && <button type="button" disabled={busy} onClick={() => void disconnectAccount()}>Forget saved account</button>}
           </div>
           {authorizationUrl && <p>If your browser did not open, <a href={authorizationUrl} onClick={e => { e.preventDefault(); void openUrl(authorizationUrl).catch(err => setError(String(err))) }}>open Discord authorization</a>. A callback tab will confirm success.</p>}
-          <p className="ew-discord-muted">If enabled, Windows Credential Manager keeps the authorization for the next launch.</p>
+          <p className="ew-discord-muted">{isTauri()
+            ? 'If enabled, your computer’s credential vault keeps the authorization for the next launch.'
+            : 'If enabled, this browser keeps the authorization for your Elsewhere account until you disconnect.'}</p>
           <details className="ew-discord-muted">
             <summary>Advanced: use a different Discord application</summary>
             <label htmlFor="ew-discord-id">Discord Application ID (public)</label>

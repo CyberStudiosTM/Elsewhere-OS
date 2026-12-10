@@ -122,9 +122,10 @@ export function ownDomainKit(handle: string, name: string) {
 
 // ---------- The Profile window ----------
 export const PROFILE_LABEL = 'profile'
-/** Helper windows with no sign-in of their own (Profile, SkinMapper) borrow the main window's. */
+/** Desktop helper windows with no sign-in of their own (Profile, SkinMapper, Elsewhere Home) borrow the main
+ *  window's. On Elsewhere Web the page already has the browser's own sign-in, so nothing is borrowed. */
 function borrowsSignIn() {
-  return isProfileWindow() || (isTauri() && getCurrentWindow().label === 'skinmapper')
+  return isTauri() && [PROFILE_LABEL, 'skinmapper', 'elsewhere-social'].includes(getCurrentWindow().label)
 }
 export function isProfileWindow() {
   if (isTauri()) return getCurrentWindow().label === PROFILE_LABEL
@@ -132,8 +133,16 @@ export function isProfileWindow() {
 }
 /** Opens the Profile window: someone's profile (handle), or your own ('me'), optionally straight into editing. */
 export async function openProfile(handle = 'me', edit = false) {
+  // Viewing a profile happens in the Elsewhere social window (default look, or the owner's own design);
+  // the Profile window is for editing, Home and the Creative Exchange.
+  if (!edit && !handle.startsWith('~')) {
+    const { openSocial } = await import('../social/socialWindow')
+    await openSocial('people=' + encodeURIComponent(handle === 'me' ? '' : handle.replace(/^@/, '')))
+    return
+  }
   const query = `profile=${encodeURIComponent(handle)}${edit ? '&edit=1' : ''}`
-  if (!isTauri()) { window.open('/?' + query, '_blank', 'noopener'); return }
+  // Elsewhere Web: the editor is part of the web app (/app/ on the site, the dev page locally).
+  if (!isTauri()) { window.open(import.meta.env.BASE_URL + '?' + query + (import.meta.env.DEV ? '&web=1' : ''), '_blank', 'noopener'); return }
   const existing = await WebviewWindow.getByLabel(PROFILE_LABEL)
   if (existing) await existing.close().catch(() => {})
   const win = new WebviewWindow(PROFILE_LABEL, {

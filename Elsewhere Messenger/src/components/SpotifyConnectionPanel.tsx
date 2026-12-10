@@ -3,9 +3,11 @@ import { isTauri, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { connectSpotify, disconnectSpotify, getSpotifyPlayback, setSpotifyPrivate, useSpotifyNowPlaying } from '../services/spotifyNowPlaying'
+import { oauthRedirect, signInWithPopup } from '../services/webOAuth'
 import './SpotifyConnectionPanel.css'
 
-const CALLBACK = 'http://127.0.0.1:8766/spotify/callback'
+const DESKTOP_CALLBACK = 'http://127.0.0.1:8766/spotify/callback'
+const CALLBACK = oauthRedirect(DESKTOP_CALLBACK)
 const KEY = 'elsewhere.spotify.public-client-id'
 type Pending = { state: string; verifier: string; clientId: string }
 function randomString(size = 48) {
@@ -30,7 +32,7 @@ export default function SpotifyConnectionPanel({ open, onClose }: { open: boolea
       const attempt = pending.current
       if (!attempt) return
       pending.current = null
-      const returned = new URL(event.payload, CALLBACK)
+      const returned = new URL(event.payload, DESKTOP_CALLBACK)
       if (returned.pathname !== '/spotify/callback' || returned.searchParams.get('state') !== attempt.state) {
         setError('Spotify authorization state did not match. Please reconnect.'); return
       }
@@ -45,19 +47,29 @@ export default function SpotifyConnectionPanel({ open, onClose }: { open: boolea
     return () => { disposed = true; unlisten?.() }
   }, [])
   async function authorize() {
-    if (!isTauri()) { setError('Spotify connection requires the Elsewhere desktop app.'); return }
     const id = clientId.trim()
     if (!/^[a-zA-Z0-9]{20,64}$/.test(id)) { setError('Enter your public Spotify Client ID.'); return }
     setError(''); setBusy(true)
     try {
-      const redirect = await invoke<string>('start_spotify_oauth_callback')
-      if (redirect !== CALLBACK) throw new Error('Unexpected Spotify callback URL.')
+      if (isTauri()) {
+        const redirect = await invoke<string>('start_spotify_oauth_callback')
+        if (redirect !== CALLBACK) throw new Error('Unexpected Spotify callback URL.')
+      }
       const verifier = randomString(); const state = randomString(24)
       pending.current = { state, verifier, clientId: id }
       try { localStorage.setItem(KEY, id) } catch { /* public ID */ }
       const params = new URLSearchParams({ client_id: id, response_type: 'code', redirect_uri: CALLBACK,
         scope: 'user-read-currently-playing', state, code_challenge: await challenge(verifier), code_challenge_method: 'S256' })
       const href = `https://accounts.spotify.com/authorize?${params}`
+      if (!isTauri()) {
+        // Browser: sign in in a popup; it reports back to this tab.
+        const result = await signInWithPopup(href, state)
+        pending.current = null
+        if (!result.code) throw new Error(result.error === 'access_denied' ? 'Spotify connection was cancelled.' : 'Spotify returned no code.')
+        await connectSpotify(id, result.code, verifier, CALLBACK)
+        setUrl('')
+        return
+      }
       setUrl(href)
       await openUrl(href)
     } catch (cause) { setError(String(cause instanceof Error ? cause.message : cause)) }

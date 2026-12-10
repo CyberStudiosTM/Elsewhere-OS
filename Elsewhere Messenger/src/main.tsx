@@ -24,24 +24,23 @@ import { isPixelDollWindow } from './services/pixelDollWindow'
 import BrbApp from './brb/BrbApp'
 import { isBrbWindow } from './brb/brbCloud'
 import { isWebApp } from './services/webApp'
+import { isSocialWindow } from './social/socialWindow'
 
 if (isTauri() && !isToastWindow()) void invoke('apply_elsewhere_window_icon').catch(console.error)
 
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('brb.exe')) {
   // Dev only: a blank brb.exe page for typing the app from scratch (src/brb/BrbExe.tsx).
   void import('./brb/BrbExe').then(({ default: BrbExe }) => createRoot(document.getElementById('root')!).render(<BrbExe />))
+} else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('social-harness')) {
+  void import('./social/SocialHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
 } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('designer-harness')) {
   void import('./profiles/DesignerHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
-} else if (isWebApp() && /[?&](feed|forums)(=|&|$)/.test(location.search)) {
-  const section = new URLSearchParams(location.search).has('forums') ? 'forums' : 'feed'
-  if (section === 'feed') {
-    void import('./profiles/FeedApp').then(({ default: FeedApp }) =>
-      createRoot(document.getElementById('root')!).render(<StrictMode><FeedApp /></StrictMode>))
-  } else {
-    void import('./profiles/CommunityApp').then(({ default: CommunityApp }) =>
-      createRoot(document.getElementById('root')!).render(<StrictMode><CommunityApp section="forums" /></StrictMode>))
+} else if ((isWebApp() || isSocialWindow()) && /[?&](feed|forums|communities|notifications|people)(=|&|$)/.test(location.search)) {
+  {
+    void import('./social/SocialApp').then(({ default: SocialApp }) =>
+      createRoot(document.getElementById('root')!).render(<StrictMode><SocialApp /></StrictMode>))
   }
-} else if (isWebApp() && new URLSearchParams(window.location.search).has('journal')) {
+} else if ((isWebApp() || isSocialWindow()) && new URLSearchParams(window.location.search).has('journal')) {
   void import('./profiles/JournalApp').then(({ default: JournalApp }) =>
     createRoot(document.getElementById('root')!).render(<StrictMode><JournalApp /></StrictMode>))
 } else createRoot(document.getElementById('root')!).render(

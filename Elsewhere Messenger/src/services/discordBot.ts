@@ -1,5 +1,6 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import { listen } from '@tauri-apps/api/event'
+import { onAppEvent } from './appEvents'
+import { webBot } from './discordBotWeb'
 import { useEffect, useState } from 'react'
 
 export type BotGuild = { id: string; name: string; icon?: string | null }
@@ -10,17 +11,20 @@ export type GatewayMessage = {kind: 'MESSAGE_CREATE' | 'MESSAGE_UPDATE' | 'MESSA
 export function discordChannelId(contact: string | null) { return contact?.startsWith('discord:') ? contact.slice(8) : null }
 export function discordContactId(channelId: string) { return `discord:${channelId}` }
 export type BotIdentity = { id: string; username: string }
+// Desktop: the Rust bot (src-tauri/src/discord_bot.rs). Browser: its twin in discordBotWeb.ts.
 export async function connectDiscordBot(token: string, remember: boolean) {
+  if (!isTauri()) return webBot.connect(token, remember)
   return invoke<BotIdentity>('discord_bot_connect', { botToken: token, remember })
 }
 export async function restoreDiscordBot() {
+  if (!isTauri()) return webBot.restore()
   return invoke<BotIdentity | null>('restore_discord_bot')
 }
-export async function disconnectDiscordBot() { return invoke<void>('discord_bot_disconnect') }
-export async function getDiscordGuilds() { return invoke<BotGuild[]>('discord_bot_guilds') }
-export async function getDiscordChannels(guildId: string) { return invoke<BotChannel[]>('discord_bot_channels',{guildId}) }
-export async function getDiscordMessages(channelId: string) { return invoke<BotMessage[]>('discord_bot_messages',{channelId}) }
-export async function sendDiscordMessage(channelId: string, content: string, replyId?: string) { return invoke<BotMessage>('discord_bot_send',{channelId,content,replyId:replyId||null}) }
+export async function disconnectDiscordBot() { return isTauri() ? invoke<void>('discord_bot_disconnect') : webBot.disconnect() }
+export async function getDiscordGuilds() { return isTauri() ? invoke<BotGuild[]>('discord_bot_guilds') : webBot.guilds() as Promise<BotGuild[]> }
+export async function getDiscordChannels(guildId: string) { return isTauri() ? invoke<BotChannel[]>('discord_bot_channels',{guildId}) : webBot.channels(guildId) as Promise<BotChannel[]> }
+export async function getDiscordMessages(channelId: string) { return isTauri() ? invoke<BotMessage[]>('discord_bot_messages',{channelId}) : webBot.messages(channelId) as Promise<BotMessage[]> }
+export async function sendDiscordMessage(channelId: string, content: string, replyId?: string) { return isTauri() ? invoke<BotMessage>('discord_bot_send',{channelId,content,replyId:replyId||null}) : webBot.send(channelId, content, replyId) as Promise<BotMessage> }
 
 // The source of truth is Rust, not per-window browser storage. No token is stored in TS state.
 const EVENT = 'elsewhere:discord:channels-updated'
@@ -40,20 +44,18 @@ export function useDiscordMessages(channelId: string | null) {
   const [error,setError]=useState('')
   useEffect(()=>{
     setMessages([]); setError('')
-    if(!channelId||!isTauri()) return
+    if(!channelId) return
     let alive=true
     const reload = () => {void getDiscordMessages(channelId).then(items=>{if(alive){setMessages([...items].reverse());setError('')}}).catch(e=>{if(alive)setError(String(e))})}
     reload()
-    let stop:undefined|(()=>void)
-    let stopBot:undefined|(()=>void)
-    void listen('elsewhere:discord:bot-connected',reload).then(fn=>{if(alive)stopBot=fn;else fn()}).catch(()=>{})
-    void listen<GatewayMessage>('elsewhere:discord:gateway-message',ev=>{
-      if(ev.payload.message?.channel_id!==channelId) return
-      const {kind,message}=ev.payload
+    const stopBot=onAppEvent('elsewhere:discord:bot-connected',reload)
+    const stop=onAppEvent<GatewayMessage>('elsewhere:discord:gateway-message',payload=>{
+      if(payload.message?.channel_id!==channelId) return
+      const {kind,message}=payload
       setMessages(old=>kind==='MESSAGE_DELETE' ? old.filter(item=>item.id!==message.id) :
         [...old.filter(item=>item.id!==message.id),message].sort((a,b)=>a.id.localeCompare(b.id)))
-    }).then(fn=>{if(alive)stop=fn;else fn()}).catch(()=>{})
-    return ()=>{alive=false;stop?.();stopBot?.()}
+    })
+    return ()=>{alive=false;stop();stopBot()}
   },[channelId])
   return {messages,error}
 }
@@ -88,9 +90,8 @@ export function usePinnedDiscordChannels(){
   useEffect(()=>{
     const update=()=>setItems(getPinnedDiscordChannels())
     window.addEventListener(PINS_EVENT,update)
-    let stop:undefined|(()=>void);let alive=true
-    if(isTauri())void listen(PINS_EVENT,update).then(fn=>{if(alive)stop=fn;else fn()}).catch(()=>{})
-    return()=>{alive=false;stop?.();window.removeEventListener(PINS_EVENT,update)}
+    const stop=isTauri()?onAppEvent(PINS_EVENT,update):()=>{}
+    return()=>{stop();window.removeEventListener(PINS_EVENT,update)}
   },[])
   return items
 }

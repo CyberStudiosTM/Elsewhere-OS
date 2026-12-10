@@ -428,6 +428,11 @@ export default function ClassicMenuBar(
             <>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'brb' }))}>Set away message...</button>
               <hr />
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'social', query: 'feed=' }))}>Elsewhere Home...</button>
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'social', query: 'notifications=' }))}>Notifications...</button>
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'social', query: 'communities=' }))}>Communities...</button>
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'social', query: 'journal=' }))}>My Journal...</button>
+              <hr />
               {props.kind === 'buddy' ? (
                 <button
                   type="button"

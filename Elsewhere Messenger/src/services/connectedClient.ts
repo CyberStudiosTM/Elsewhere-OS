@@ -166,6 +166,13 @@ export async function setCloudPassword(password: string) {
     throw error
   }
 }
+// "Remember my password" (desktop only): the sign-in is kept in the OS credential vault, never in app storage.
+// In a browser, the browser's own password manager does this job instead.
+export type SavedSignIn = { email: string; password: string }
+export const canRememberPassword = () => isTauri() && Boolean(project)
+export const readSavedPassword = () => invoke<SavedSignIn | null>('read_elsewhere_password', { project })
+export const saveSignInPassword = (email: string, password: string) => invoke<void>('remember_elsewhere_password', { project, email: email.trim(), password })
+export const forgetSavedPassword = () => invoke<void>('forget_elsewhere_password', { project })
 export function lastSavedAccountEmail() {
   return index.accounts.find(item => item.id === index.active)?.email || index.accounts.at(-1)?.email || ''
 }

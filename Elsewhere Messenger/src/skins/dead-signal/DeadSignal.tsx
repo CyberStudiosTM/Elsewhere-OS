@@ -59,6 +59,8 @@ import {
 import { openSignupPage, signInMain, signOutMain } from "../../services/mainAccount";
 import { elsewherePersonId, useElsewhereChat } from "../../services/elsewhereNativeBridge";
 import { lastSavedAccountEmail } from "../../services/connectedClient";
+import { openWebHomeFeed, useSavedPassword } from "../../services/savedPassword";
+import { isWebApp } from "../../services/webApp";
 
 import {
   AnchoredEmoticonPicker,
@@ -528,6 +530,10 @@ function DeadSignalView({
     useState(session.profile?.name ?? "2.grotesque");
   const [loginEmail, setLoginEmail] = useState(lastSavedAccountEmail);
   const [loginPassword, setLoginPassword] = useState("");
+  const savedPassword = useSavedPassword(loginMain, (email, password) => {
+    setLoginEmail(email);
+    setLoginPassword(password);
+  });
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
 
@@ -1311,8 +1317,14 @@ function DeadSignalView({
       if (loginBusy) return;
       setLoginBusy(true);
       setLoginError("");
-      void signInMain(loginEmail, loginPassword, toLocalPresence(presence), session.remember)
-        .then(() => setLoginPassword(""))
+      const email = loginEmail;
+      const password = loginPassword;
+      void signInMain(email, password, toLocalPresence(presence), session.remember)
+        .then(() => {
+          void savedPassword.afterSignIn(email, password);
+          if (isWebApp()) void openWebHomeFeed();
+          setLoginPassword("");
+        })
         .catch((error) => setLoginError(error instanceof Error ? error.message : String(error)))
         .finally(() => setLoginBusy(false));
 
@@ -1458,10 +1470,16 @@ function DeadSignalView({
                   />
                   Remember me
                 </label>
-                <label>
-                  <input type="checkbox" disabled />
-                  Remember my password
-                </label>
+                {savedPassword.available && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={savedPassword.remember}
+                      onChange={(event) => savedPassword.toggle(event.target.checked)}
+                    />
+                    Remember my password
+                  </label>
+                )}
                 <label>
                   <input
                     type="checkbox"

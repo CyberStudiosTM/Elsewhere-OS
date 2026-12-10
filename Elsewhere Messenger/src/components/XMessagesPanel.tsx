@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { connectX, X_CALLBACK, xAuthorization, type XMessage, type XUser } from '../services/xMessages'
+import { connectX, X_CALLBACK, X_DESKTOP_CALLBACK, xAuthorization, type XMessage, type XUser } from '../services/xMessages'
 import { desktopNotice } from '../services/desktopNotifications'
+import { signInWithPopup } from '../services/webOAuth'
 
 type Connection = Awaited<ReturnType<typeof connectX>>
 const CLIENT_KEY = 'elsewhere.x.client-id'
@@ -18,7 +19,7 @@ export default function XMessagesPanel({ open, close }: { open: boolean; close: 
   const [handle, setHandle] = useState('')
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
-  const [listenerReady, setListenerReady] = useState(false)
+  const [listenerReady, setListenerReady] = useState(() => !isTauri())
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [auto, setAuto] = useState(false)
@@ -57,7 +58,7 @@ export default function XMessagesPanel({ open, close }: { open: boolean; close: 
     void listen<string>('elsewhere:x:oauth-callback', ({ payload }) => {
       const attempt = pending.current
       if (!attempt) return
-      const callback = new URL(payload, X_CALLBACK)
+      const callback = new URL(payload, X_DESKTOP_CALLBACK)
       pending.current = null
       if (callback.pathname !== '/x/callback' || callback.searchParams.get('state') !== attempt.state) {
         setError('X authorization state did not match. Connect again.')
@@ -105,6 +106,17 @@ export default function XMessagesPanel({ open, close }: { open: boolean; close: 
       const id = clientId.trim()
       if (!/^[A-Za-z0-9_-]{8,120}$/.test(id)) throw new Error('Enter your public X OAuth 2.0 Client ID.')
       const attempt = await xAuthorization(id)
+      if (!isTauri()) {
+        // Browser: sign in in a popup; it reports back to this tab.
+        localStorage.setItem(CLIENT_KEY, id)
+        const result = await signInWithPopup(attempt.url, attempt.state)
+        if (!result.code) throw new Error(result.error === 'access_denied' ? 'X connection was cancelled.' : 'X authorization was declined.')
+        const active = await connectX(attempt.clientId, result.code, attempt.verifier)
+        setConnection(active)
+        setStatus('')
+        await refresh(active)
+        return
+      }
       if (await invoke('start_x_oauth_callback') !== X_CALLBACK) throw new Error('Unexpected X callback address.')
       pending.current = attempt
       localStorage.setItem(CLIENT_KEY, id)

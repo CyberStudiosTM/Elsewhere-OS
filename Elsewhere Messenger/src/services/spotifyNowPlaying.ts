@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
+import { connectFetch as tauriFetch } from './connectFetch'
 
 export type SpotifyTrack = { title: string; artist: string; artwork?: string; url?: string; playing: boolean }
 type State = { connected: boolean; track: SpotifyTrack | null; hidden: boolean; error: string | null }

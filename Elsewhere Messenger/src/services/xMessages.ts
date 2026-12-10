@@ -1,6 +1,9 @@
-import { fetch } from '@tauri-apps/plugin-http'
+import { connectFetch as fetch } from './connectFetch'
+import { oauthRedirect } from './webOAuth'
 
-export const X_CALLBACK = 'http://127.0.0.1:8767/x/callback'
+export const X_DESKTOP_CALLBACK = 'http://127.0.0.1:8767/x/callback'
+/** Desktop: the loopback listener. Browser: Elsewhere Web's return page. */
+export const X_CALLBACK = oauthRedirect(X_DESKTOP_CALLBACK)
 export type XUser = { id: string; username: string; name: string }
 export type XMessage = {
   id: string
@@ -20,7 +23,7 @@ type Token = { access_token: string; refresh_token?: string; expires_in: number 
 const API = 'https://api.x.com/2'
 const snowflake = /^\d{1,25}$/
 
-async function readResponse<T>(response: Awaited<ReturnType<typeof fetch>>): Promise<T> {
+async function readResponse<T>(response: Response): Promise<T> {
   if (response.ok) return response.json() as Promise<T>
   const detail = await response.json().catch(() => null) as { detail?: string; title?: string; error_description?: string } | null
   throw new Error(`X API (${response.status}). ${detail?.detail || detail?.error_description || detail?.title ||

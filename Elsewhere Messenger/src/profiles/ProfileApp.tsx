@@ -163,9 +163,12 @@ export default function ProfileApp() {
   const buttons = useMemo(() => {
     const list: { label: string; onClick: () => void; primary?: boolean }[] = []
     if (!data || data.status === 'missing') return list
+    // Always one click back to the Elsewhere home feed (the social hub window).
+    const feed = { label: '🦋 Home feed', onClick: () => void toolbarAction({ kind: 'social', query: 'feed=' }) }
     if (isMine) {
       if (!editing) list.push({ label: '✎ Edit profile', onClick: () => setEditing(true), primary: true })
       list.push({ label: '🔗 Copy link', onClick: () => { void navigator.clipboard?.writeText(profileWebUrl(data.handle!)).then(() => setNotice('Profile link copied.')) } })
+      list.push(feed)
       list.push({ label: '🏠 Home', onClick: () => open('~home') })
       list.push({ label: '✦ Exchange', onClick: () => open('~exchange') })
       list.push({ label: '⇪ Import page', onClick: () => void importPage() })
@@ -173,6 +176,7 @@ export default function ProfileApp() {
         onClick: () => setViewAs(v => v === 'me' ? 'friend' : v === 'friend' ? 'public' : 'me') })
     } else {
       if (data.id && data.access === 'friend') list.push({ label: '💬 Message', primary: true, onClick: () => toolbarAction({ kind: 'open-contact', personId: ELSEWHERE_BUDDY_PREFIX + data.id }) })
+      list.push(feed)
       if (mine) list.push({ label: 'My profile', onClick: () => open(mine.handle) })
       if (mine && data.handle) list.push({ label: '☆ Save', onClick: () => { void setProfileSaved(data.handle!, true).then(() => setNotice('Saved to your Home ♡'), cause => setError(cause instanceof Error ? cause.message : String(cause))) } })
     }

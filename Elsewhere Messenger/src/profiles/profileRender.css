@@ -10,6 +10,11 @@
 .ep-rail-actions button { padding: 4px 11px; border: 1px solid #bfe2ff; border-radius: 12px; color: #fff; font: inherit; font-weight: bold; text-shadow: 0 1px #164583; cursor: pointer; background: linear-gradient(#ffffff55, #ffffff22); }
 .ep-rail-actions button.is-primary { border-color: #d4ffb8; background: linear-gradient(#b6f28c 0%, #62c23d 50%, #3a9a1f 100%); }
 .ep-rail-actions button:hover { filter: brightness(1.08); }
+/* Phones: the buttons get their own row under the name instead of squeezing over it. */
+@media (max-width: 600px) {
+  .ep-rail { flex-wrap: wrap; row-gap: 6px; }
+  .ep-rail-actions { margin-left: 0; width: 100%; }
+}
 .ep-rail-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .ep-page { --ep-radius: 4px; min-height: 100%; padding: 16px; box-sizing: border-box; color: var(--ep-ink); font: 13px/1.5 var(--ep-font); background-color: var(--ep-bg); }
