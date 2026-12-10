@@ -19,9 +19,9 @@
 [Messenger](#-elsewhere-messenger) · [Features](#-the-vision) · [Development](#-development-status) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 <!--getit:readme-->
-### ♡ get elsewhere messenger · v0.2.70 beta
+### ♡ get elsewhere messenger · v0.2.71 beta
 
-[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.70/Elsewhere-Messenger_0.2.70_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.70/Elsewhere-Messenger_0.2.70_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.71/Elsewhere-Messenger_0.2.71_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.71/Elsewhere-Messenger_0.2.71_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
 
 *no account yet?* [**✧ make your free Elsewhere account**](https://elsewhereos.online/elsewhere-accounts/) · [setup guide](https://elsewhereos.online/messenger.html)
 <!--/getit:readme-->
@@ -104,7 +104,7 @@ all three are beta features and still growing.
 
 Elsewhere Messenger has its own beta release available for Windows and macOS, and now it lives **on the web** too, so you can use it on your phone ✦
 
-[**♡ Download Elsewhere Messenger v0.2.70**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.70) · [**📱 Open Elsewhere Web**](https://elsewhereos.online/app/)
+[**♡ Download Elsewhere Messenger v0.2.71**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.71) · [**📱 Open Elsewhere Web**](https://elsewhereos.online/app/)
 
 ---
 
