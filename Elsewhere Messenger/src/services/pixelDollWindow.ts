@@ -5,11 +5,13 @@ import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 // Pixel Doll Studio opens in its own resizable window ("pixel-doll").
 export const PIXEL_DOLL_LABEL = 'pixel-doll'
 export function isPixelDollWindow() {
+  if (!import.meta.env.DEV) return false
   if (isTauri()) return getCurrentWindow().label === PIXEL_DOLL_LABEL
   return new URLSearchParams(window.location.search).has('pixel-doll')
 }
 let opening = false
 export async function openPixelDoll() {
+  if (!import.meta.env.DEV) return
   if (!isTauri()) { window.open('/?pixel-doll=1', '_blank', 'noopener'); return }
   if (opening) return
   opening = true

@@ -137,10 +137,24 @@ export type SkinTheme = {
   /** Per slot overrides, optionally per state: slots["chat.send"]["hover"]. */
   slots?: Record<string, Partial<Record<VisualState, SlotStyle>>>
   transcript?: 'classic' | 'bubble'
-  /** Shell mode for device-shaped skins (transparent window with trim). */
-  shell?: { trim: AssetRef; inset: [number, number, number, number] }
+  /** Shell mode for device-shaped skins: the buddy list sits inside a see-through device frame. */
+  shell?: SkinShell
   /** Stickers and Web Treasures placed on the windows. Decorative only: they never cover clicks. */
   decorations?: Decoration[]
+}
+/**
+ * A device frame (e.g. a glossy phone) worn around the buddy list. The trim art has see-through screen holes:
+ * the buddy list fills the first hole (inset = distance from the art's edges, in CSS pixels at size), and any
+ * extra screens show a glossy idle screen until conversations can dock into them.
+ */
+export type SkinShell = {
+  trim: AssetRef
+  inset: [number, number, number, number]
+  /** The frame's size on screen, in CSS pixels (width, height). */
+  size?: [number, number]
+  screens?: { x: number; y: number; width: number; height: number; label?: string }[]
+  /** Corner roundness of the screen holes. */
+  radius?: number
 }
 export type DecorationWindow = 'buddy-list' | 'conversation' | 'sign-in'
 export type DecorationAnchor = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -309,8 +323,18 @@ export function validateTheme(input: unknown): Finding[] {
   if (t.transcript && t.transcript !== 'classic' && t.transcript !== 'bubble') out.push({ severity: 'error', message: 'transcript must be "classic" or "bubble".' })
   if (t.shell) {
     checkAsset(t.shell.trim, 'shell.trim', SLOT_INDEX['window.trim'], out)
-    if (!Array.isArray(t.shell.inset) || t.shell.inset.length !== 4 || t.shell.inset.some(n => !Number.isInteger(n) || n < 0 || n > 400)) {
-      out.push({ severity: 'error', message: 'shell.inset needs four whole numbers between 0 and 400 (top, right, bottom, left).' })
+    if (!Array.isArray(t.shell.inset) || t.shell.inset.length !== 4 || t.shell.inset.some(n => !Number.isInteger(n) || n < 0 || n > 2000)) {
+      out.push({ severity: 'error', message: 'shell.inset needs four whole numbers between 0 and 2000 (top, right, bottom, left).' })
+    }
+    const size = t.shell.size
+    if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(n => !Number.isInteger(n) || n < 200 || n > 2400))) {
+      out.push({ severity: 'error', message: 'shell.size needs a width and height between 200 and 2400.' })
+    } else if (size && (size[0] - t.shell.inset[1] - t.shell.inset[3] < 260 || size[1] - t.shell.inset[0] - t.shell.inset[2] < 300)) {
+      out.push({ severity: 'error', message: 'The buddy list screen inside the shell must be at least 260 × 300.' })
+    }
+    const screens = t.shell.screens
+    if (screens !== undefined && (!Array.isArray(screens) || screens.length > 4 || screens.some(box => !box || [box.x, box.y, box.width, box.height].some(n => !Number.isInteger(n) || n < 0 || n > 2400)))) {
+      out.push({ severity: 'error', message: 'shell.screens can list up to 4 boxes of whole numbers.' })
     }
   }
   return out

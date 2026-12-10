@@ -20,7 +20,7 @@ let borrowed: SupabaseClient | null = null
 function client() {
   if (!cloud) throw new Error('Profiles need Elsewhere Accounts, which aren’t set up in this build.')
   // The Profile window has no sign-in of its own: it borrows the main window's.
-  if (isProfileWindow()) return (borrowed ??= borrowingClient(borrowedAccessToken)) || cloud
+  if (borrowsSignIn()) return (borrowed ??= borrowingClient(borrowedAccessToken)) || cloud
   return cloud
 }
 /** The signed-in client Profiles use (borrowed from the main window inside the Profile window). */
@@ -28,7 +28,7 @@ export const profilesClient = () => client()
 /** The signed-in person's account id, read from the token the Profile window uses. */
 export async function profilesUserId(): Promise<string | null> {
   let token: string | null = null
-  if (isProfileWindow()) token = await borrowedAccessToken()
+  if (borrowsSignIn()) token = await borrowedAccessToken()
   else if (cloud) token = (await cloud.auth.getSession()).data.session?.access_token || null
   if (!token) return null
   try {
@@ -87,10 +87,10 @@ export const listProfileVersions = () => call<ProfileVersion[]>('list_my_elsewhe
 export const getProfileVersion = (id: string) => call<Partial<ProfileDoc>>('get_my_elsewhere_profile_version', { version_id: id })
 
 /** The public web address of a profile (works in any browser, no install needed). */
-export const PROFILE_WEB_BASE = 'https://cyberthreed.github.io/CyberStudios/elsewhere/profile.html'
+export const PROFILE_WEB_BASE = 'https://elsewhereos.online/profile.html'
 export const profileWebUrl = (handle: string) => `${PROFILE_WEB_BASE}?u=${encodeURIComponent(handle)}`
 /** The short free link every profile gets (served by the wiki's 404 router). */
-export const profileShortUrl = (handle: string) => `https://cyberthreed.github.io/CyberStudios/@${encodeURIComponent(handle)}`
+export const profileShortUrl = (handle: string) => `https://elsewhereos.online/@${encodeURIComponent(handle)}`
 /** A tiny, free-to-host page that shows your Elsewhere profile on a domain you own. */
 export function ownDomainKit(handle: string, name: string) {
   const url = profileWebUrl(handle)
@@ -122,6 +122,10 @@ export function ownDomainKit(handle: string, name: string) {
 
 // ---------- The Profile window ----------
 export const PROFILE_LABEL = 'profile'
+/** Helper windows with no sign-in of their own (Profile, SkinMapper) borrow the main window's. */
+function borrowsSignIn() {
+  return isProfileWindow() || (isTauri() && getCurrentWindow().label === 'skinmapper')
+}
 export function isProfileWindow() {
   if (isTauri()) return getCurrentWindow().label === PROFILE_LABEL
   return new URLSearchParams(window.location.search).has('profile')

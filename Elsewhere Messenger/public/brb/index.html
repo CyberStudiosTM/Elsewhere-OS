@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brb.exe</title>
+<meta name="robots" content="noindex">
+<script>
+  // /brb/ (and /brb/?u=handle) opens brb.exe in the Elsewhere Web app, keeping ?u=.
+  (function () {
+    var u = new URLSearchParams(location.search).get('u')
+    var keep = u && /^@?[A-Za-z0-9_.]{3,30}$/.test(u) ? '&u=' + encodeURIComponent(u.replace(/^@/, '')) : ''
+    location.replace('../?brb' + keep)
+  })()
+</script>
+</head>
+<body style="font: 16px 'Segoe UI', Tahoma, sans-serif; background: #2f8fe0; color: #fff; text-align: center; padding: 40px 16px">
+<p>opening brb.exe… <a href="../?brb" style="color: #fff">tap here</a> if nothing happens.</p>
+</body>
+</html>

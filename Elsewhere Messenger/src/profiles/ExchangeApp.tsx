@@ -4,6 +4,7 @@ import {
   listReports, listResources, listShowcase, myCollection, myReports, postShowcase, removeComment, report, restoreItem, saveResource, setFavorite, setHeart, updateShowcase, withdrawResource,
   type Department, type Report, type Resource, type ResourceCard, type ShowcaseCard, type ShowcaseCategory, type ShowcasePost,
 } from '../services/exchange'
+import { downloadSkin, readSkinFile, shareSkin, wearExchangeSkin, withdrawSkin, type ReadSkin } from '../services/exchangeSkins'
 import { blankDoc, codeFrame, compileWidget, normalizeDesign, normalizeWidgetPackage, renderProfile, widgetValues, type ProfileData, type ProfileDoc } from './profileRender'
 
 // Elsewhere Creative Exchange: free-first sharing of layouts, widgets, skins, decorations, styles and code, plus the
@@ -16,7 +17,8 @@ const sample: ProfileData = { status: 'ok', access: 'visitor', handle: 'preview'
   top_friends: [{ handle: 'sunny_day', display_name: 'sunny' }, { handle: 'poolside', display_name: 'poolside.exe' }],
   guestbook: [{ id: 'g', body: 'love this page!!', created_at: '2026-11-20T10:00:00Z', handle: 'sunny_day', display_name: 'sunny', mine: false }], bulletins: [{ id: 'b', body: 'new layout ♡', created_at: '2026-11-22T10:00:00Z' }] }
 const readFile = (file: File) => new Promise<string>((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => fail(new Error('read')); r.readAsDataURL(file) })
-const readText = (file: File) => file.text()
+const readBytes = async (file: File) => new Uint8Array(await file.arrayBuffer())
+const saveBytes = (name: string, bytes: Uint8Array) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
 const pushLocal = (key: string, item: unknown) => { try { const list = JSON.parse(localStorage.getItem(key) || '[]'); list.push(item); localStorage.setItem(key, JSON.stringify(list)) } catch { throw new Error('This PC’s library is full.') } }
 const download = (name: string, data: unknown) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
 const ago = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -95,22 +97,28 @@ export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenPr
       if (r.kind === 'layout' || r.kind === 'style' || r.kind === 'code') { if (r.kind === 'layout' && !window.confirm('Apply this layout to your DRAFT? Your live profile won’t change until you publish, and Undo or version history can bring your old look back.')) return; onApply(r.kind, pkg) }
       else if (r.kind === 'widget') { const w = normalizeWidgetPackage({ ...pkg, author: pkg.author || '@' + r.creator.handle }); if (!w) throw new Error('That widget package is damaged.'); pushLocal(WIDGETS_KEY, w); onNotice(`Added “${r.title}” to My Widgets. Insert it from 🧩 Widgets in the Visual Designer.`) }
       else if (r.kind === 'decoration') { pushLocal(ASSETS_KEY, { id: Math.random().toString(36).slice(2, 12), name: r.title, src: pkg.src, w: pkg.w, h: pkg.h, folder: 'Exchange', tags: r.tags, fav: false, origin: 'by @' + r.creator.handle }); onNotice(`Added “${r.title}” to My Library. Find it in 🖼 Assets.`) }
-      else if (r.kind === 'skin') { download(r.title.replace(/[^a-z0-9]+/gi, '-') + '.eskin', pkg); onNotice('Downloaded the .eskin file. Open it from Tools → Skins.') }
+      else if (r.kind === 'skin') { await wearExchangeSkin(r); onNotice(`Wearing “${r.title}” ♡ It’s saved in Tools → Skins → From the Exchange.`) }
       void countDownload(r.id).catch(() => {})
     } catch (e) { fail(e) }
   }
 
   // ---------- Creator Desk: publish ----------
-  const [form, setForm] = useState({ kind: 'layout' as Department, title: '', description: '', tags: '', license: 'remix', remix: true, visibility: 'public', version: '1.0.0', changelog: '', preview: '', parent: '', widget: '', html: '', css: '', js: '', file: null as unknown, image: '' })
+  const [form, setForm] = useState({ kind: 'layout' as Department, title: '', description: '', tags: '', license: 'remix', remix: true, visibility: 'private', version: '1.0.0', changelog: '', preview: '', parent: '', widget: '', html: '', css: '', js: '', file: null as ReadSkin | null, image: '' })
   const myWidgets: { id: string; name: string }[] = (() => { try { return JSON.parse(localStorage.getItem(WIDGETS_KEY) || '[]') } catch { return [] } })()
   async function publish() {
+    if (form.kind === 'skin') {
+      if (!form.file) return onError('Pick a .eskin file.')
+      return shareSkin({ ...form.file, preview: form.preview || form.file.preview }, { title: form.title, description: form.description, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean),
+        license: form.license, remix: form.remix, visibility: form.visibility, version: form.version, changelog: form.changelog, parent: form.parent || null })
+        .then(() => { onNotice(form.visibility === 'public' ? 'Your skin is on the Exchange ♡' : 'Saved. Only you can see it until you make it public.'); setForm(f => ({ ...f, title: '', description: '', changelog: '', file: null, preview: '' })); myCollection().then(setCollection, fail) }, fail)
+    }
     let pkg: unknown
     if (form.kind === 'layout') pkg = { format: 'elsewhere-layout', theme: draft.theme, design: draft.design, assets: draft.assets }
     else if (form.kind === 'style') pkg = { format: 'elsewhere-style', theme: draft.theme }
     else if (form.kind === 'widget') { const w = (JSON.parse(localStorage.getItem(WIDGETS_KEY) || '[]') as { id: string }[]).find(x => x.id === form.widget); if (!w) return onError('Pick one of your widgets.'); pkg = w }
     else if (form.kind === 'code') { if (!form.html && !form.js && !form.css) return onError('Add some code first.'); pkg = { format: 'elsewhere-code', html: form.html, css: form.css, js: form.js } }
     else if (form.kind === 'decoration') { if (!form.image) return onError('Pick a picture.'); const img = new Image(); img.src = form.image; await img.decode().catch(() => {}); pkg = { format: 'elsewhere-decoration', src: form.image, w: img.naturalWidth, h: img.naturalHeight } }
-    else { if (!form.file) return onError('Pick a .eskin file.'); pkg = form.file }
+    else return
     if (!form.title.trim()) return onError('Give it a title.')
     const size = JSON.stringify(pkg).length
     if (size > 600000) return onError('That’s too big to share (about 600 KB max). Use fewer or smaller pictures.')
@@ -118,7 +126,7 @@ export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenPr
       visibility: form.visibility, version: form.version, changelog: form.changelog, package: pkg, preview: form.preview || (form.kind === 'decoration' ? form.image : ''), parent: form.parent || null })
       .then(() => { onNotice(form.visibility === 'public' ? 'Published to the Exchange ♡' : 'Saved.'); setForm(f => ({ ...f, title: '', description: '', changelog: '' })); myCollection().then(setCollection, fail) }, fail)
   }
-  const [show, setShow] = useState({ category: 'studio' as ShowcaseCategory, title: '', description: '', tags: '', image: '', visibility: 'public', allow_comments: true })
+  const [show, setShow] = useState({ category: 'studio' as ShowcaseCategory, title: '', description: '', tags: '', image: '', visibility: 'private', allow_comments: true })
   const sharePost = () => {
     if (!show.image || !show.title.trim()) return onError('Add a picture and a title.')
     postShowcase({ ...show, tags: show.tags.split(',').map(t => t.trim()).filter(Boolean) }).then(() => { onNotice('Shared to the Showcase ♡'); setShow(s => ({ ...s, title: '', description: '', image: '' })); myCollection().then(setCollection, fail) }, fail)
@@ -167,14 +175,15 @@ export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenPr
         {form.kind === 'widget' && <label>Widget<select value={form.widget} onChange={e => setForm({ ...form, widget: e.target.value })}><option value="">(pick from My Widgets)</option>{myWidgets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>}
         {form.kind === 'code' && <><label>HTML<textarea rows={3} value={form.html} onChange={e => setForm({ ...form, html: e.target.value })} /></label><label>CSS<textarea rows={3} value={form.css} onChange={e => setForm({ ...form, css: e.target.value })} /></label><label>JavaScript<textarea rows={3} value={form.js} onChange={e => setForm({ ...form, js: e.target.value })} /></label></>}
         {form.kind === 'decoration' && <label>Picture<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={e => { const f = e.target.files?.[0]; if (f) { if (f.size > 400000) onError('Decorations can be up to 400 KB.'); else void readFile(f).then(image => setForm(x => ({ ...x, image }))) } }} /></label>}
-        {form.kind === 'skin' && <label>.eskin file<input type="file" accept=".eskin,application/json" onChange={e => { const f = e.target.files?.[0]; if (f) void readText(f).then(t => { try { setForm(x => ({ ...x, file: JSON.parse(t) })) } catch { onError('That isn’t a valid .eskin file.') } }) }} /></label>}
+        {form.kind === 'skin' && <><label>.eskin file (up to 5 MB)<input type="file" accept=".eskin,.elsewhereskin,application/zip" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readBytes(f).then(readSkinFile).then(skin => setForm(x => ({ ...x, file: skin, title: x.title || skin.name, description: x.description || skin.description })), fail) }} /></label>
+          {form.file ? <p className="dz-tip">✓ “{form.file.name}” passed the install check.{form.file.preview && <img className="ex-preview-img" src={form.preview || form.file.preview} alt="" />}</p> : <p className="dz-tip">Make one in Tools → Skins → Make your own skin…, or share straight from SkinMapper (File → Share to Exchange…).</p>}</>}
         <label>Title<input value={form.title} maxLength={80} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
         <label>Description<textarea rows={3} maxLength={2000} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
         <label>Aesthetic tags<input value={form.tags} placeholder="frutiger aero, kawaii stationery" onChange={e => setForm({ ...form, tags: e.target.value })} /></label>
         {form.kind !== 'decoration' && <label>Preview picture (optional)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f = e.target.files?.[0]; if (f && f.size < 300000) void readFile(f).then(preview => setForm(x => ({ ...x, preview }))); else if (f) onError('Previews can be up to 300 KB.') }} /></label>}
         <div className="dz-row">
           <label>License<select value={form.license} onChange={e => setForm({ ...form, license: e.target.value })}>{Object.entries(LICENSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label>Who can find it<select value={form.visibility} onChange={e => setForm({ ...form, visibility: e.target.value })}><option value="public">Public</option><option value="unlisted">Unlisted (link only)</option><option value="private">Private draft</option></select></label>
+          <label>Who can find it<select value={form.visibility} onChange={e => setForm({ ...form, visibility: e.target.value })}><option value="private">Private (only me)</option><option value="unlisted">Unlisted (link only)</option><option value="public">Public</option></select></label>
         </div>
         <div className="dz-row"><label>Version<input value={form.version} maxLength={16} onChange={e => setForm({ ...form, version: e.target.value })} /></label><label>What changed<input value={form.changelog} maxLength={1000} onChange={e => setForm({ ...form, changelog: e.target.value })} /></label></div>
         <label className="dz-check"><input type="checkbox" checked={form.remix} onChange={e => setForm({ ...form, remix: e.target.checked })} /> Let others remix it (they must credit you)</label>
@@ -189,7 +198,7 @@ export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenPr
         <label>Title<input value={show.title} maxLength={80} onChange={e => setShow({ ...show, title: e.target.value })} /></label>
         <label>About it (process notes, credits…)<textarea rows={3} maxLength={1000} value={show.description} onChange={e => setShow({ ...show, description: e.target.value })} /></label>
         <label>Tags<input value={show.tags} onChange={e => setShow({ ...show, tags: e.target.value })} /></label>
-        <div className="dz-row"><label>Who can see it<select value={show.visibility} onChange={e => setShow({ ...show, visibility: e.target.value })}><option value="public">Everyone</option><option value="friends">Friends</option><option value="unlisted">Link only</option><option value="private">Only me</option></select></label>
+        <div className="dz-row"><label>Who can see it<select value={show.visibility} onChange={e => setShow({ ...show, visibility: e.target.value })}><option value="private">Only me</option><option value="friends">Friends</option><option value="unlisted">Link only</option><option value="public">Everyone</option></select></label>
           <label className="dz-check"><input type="checkbox" checked={show.allow_comments} onChange={e => setShow({ ...show, allow_comments: e.target.checked })} /> Allow comments</label></div>
         <button type="button" className="is-primary" onClick={sharePost}>Share</button>
       </section>
@@ -227,11 +236,12 @@ export default function ExchangeApp({ me, draft, onApply, onImportPage, onOpenPr
           {open.changelog && <p><b>What’s new:</b> {open.changelog}</p>}
           <p>{open.tags.map(t => <span key={t} className="ex-tag">{t}</span>)}</p>
           <div className="dz-row">
-            <button type="button" className="is-primary" onClick={() => void install(open)}>{{ layout: 'Apply to my draft', style: 'Use these colors', code: 'Add to my draft', widget: 'Add to My Widgets', decoration: 'Add to My Library', skin: 'Download .eskin' }[open.kind]}</button>
+            <button type="button" className="is-primary" onClick={() => void install(open)}>{{ layout: 'Apply to my draft', style: 'Use these colors', code: 'Add to my draft', widget: 'Add to My Widgets', decoration: 'Add to My Library', skin: '♡ Wear it' }[open.kind]}</button>
+            {open.kind === 'skin' && <button type="button" onClick={() => downloadSkin(open).then(bytes => saveBytes(open.title.replace(/[^a-z0-9]+/gi, '-') + '.eskin', bytes), fail)}>Save .eskin file</button>}
             <button type="button" onClick={() => setFavorite(open.id, !open.favorite).then(() => setOpen({ ...open, favorite: !open.favorite }), fail)}>{open.favorite ? '♥ Favorited' : '♡ Favorite'}</button>
-            {(open.mine || open.license === 'share' || open.license === 'cc-by') && <button type="button" onClick={() => download(open.title.replace(/[^a-z0-9]+/gi, '-') + '.json', open.package)}>Download package</button>}
+            {open.kind !== 'skin' && (open.mine || open.license === 'share' || open.license === 'cc-by') && <button type="button" onClick={() => download(open.title.replace(/[^a-z0-9]+/gi, '-') + '.json', open.package)}>Download package</button>}
             {open.remix && !open.mine && <button type="button" onClick={() => { void install(open); setForm(f => ({ ...f, kind: open.kind, parent: open.id, title: open.title + ' (remix)', license: open.license })); setOpen(null); setTab('desk') }}>Remix</button>}
-            {open.mine && <button type="button" onClick={() => { if (window.confirm('Withdraw this resource from the Exchange? People who installed it keep their copy.')) withdrawResource(open.id).then(() => { setOpen(null); myCollection().then(setCollection, fail) }, fail) }}>Withdraw</button>}
+            {open.mine && <button type="button" onClick={() => { if (window.confirm('Withdraw this resource from the Exchange? People who installed it keep their copy.')) (open.kind === 'skin' ? withdrawSkin(open) : withdrawResource(open.id)).then(() => { setOpen(null); myCollection().then(setCollection, fail) }, fail) }}>Withdraw</button>}
             {!open.mine && <button type="button" onClick={() => setReporting({ kind: 'resource', id: open.id, label: '“' + open.title + '”' })}>⚑ Report</button>}
           </div>
         </div>

@@ -16,6 +16,8 @@ import OwnProfilePhoto from '../../components/OwnProfilePhoto'
 import { useDiscordProfilePhoto } from '../../services/discordConnection'
 import InstagramAvatar from '../../components/InstagramAvatar'
 import SpotifyProfileStatus from "../../components/SpotifyProfileStatus";
+import { AwayLine, MyAwayLine } from '../../brb/BrbAwayLine'
+import { useFriendAways } from '../../brb/brbCloud'
 import DiscordMessageContent from '../../components/DiscordMessageContent'
 import { usePinnedDiscordChannels, useDiscordMessages, discordChannelId, discordContactId, sendDiscordMessage } from '../../services/discordBot'
 import SocialServiceFilter, { matchesSocialService, type SocialService } from '../../components/SocialServiceFilter'
@@ -629,6 +631,7 @@ function DeadSignalView({
   useEffect(()=>setDiscordReply(null),[discordId]);
   const history = useCoreHistory(coreOwner);
   const live = useElsewhereLive();
+  const friendAways = useFriendAways((buddies || []).map(profile => profile.id));
 
   const contacts = [
     ...contactDirectory(history, coreOwner).map(contact=>({...contact,avatarUrl:undefined as string|undefined})),
@@ -1588,6 +1591,7 @@ function DeadSignalView({
                   }}
                 />
                 <span className="ds-music"><SpotifyProfileStatus fallback="listening to: carrier.wav" /></span>
+                <MyAwayLine className="ds-music" />
               </div>
             </div>
 
@@ -1637,6 +1641,7 @@ function DeadSignalView({
                         {member.id.startsWith('instagram:') ? <span className="ew-ig-contact-indicator" style={{backgroundColor:contactAppearance(appearance,member.id.slice('instagram:'.length)).color}} title="Instagram contact · right-click to change its color" /> : <Status status={member.status} />}
                         <InstagramAvatar url={member.avatarUrl} className="ew-ig-contact-avatar" />
                         <span>{member.name}</span>
+                        {member.id.startsWith(ELSEWHERE_BUDDY_PREFIX) && <AwayLine away={friendAways[member.id.slice(ELSEWHERE_BUDDY_PREFIX.length)]} />}
                         {'preview' in member && member.preview && <small className="ew-contact-preview" title={member.preview}>{member.preview}</small>}
                         {unreadCount(history[member.id]) + (socialUnread[member.id] || 0) > 0 && (
                           <span className="ew-unread">
@@ -1759,7 +1764,9 @@ function DeadSignalView({
                         </div>
                         {message.kind === 'image' || message.kind === 'gif'
                           ? <ElsewhereMediaMessage message={message} mediaUrl={cloudChat.mediaUrl} />
-                          : <div className="ds-message-text">{message.text_body}</div>}
+                          : message.kind === 'auto'
+                            ? <div className="ds-message-text ew-auto-reply"><span className="ew-auto-label">auto-response</span>{message.text_body}</div>
+                            : <div className="ds-message-text">{message.text_body}</div>}
                       </div>
                     ))}
                     {live.typing[cloudPerson] && <p className="ew-typing ds-muted" role="status">{contact.name} is typing…</p>}

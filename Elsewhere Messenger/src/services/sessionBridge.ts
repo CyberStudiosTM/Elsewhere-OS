@@ -12,7 +12,7 @@ const ASK = 'elsewhere:session-ask'
 const GIVE = 'elsewhere:session-give'
 const MAIN = 'main'
 /** Windows that may borrow the main window's sign-in. */
-const BORROWERS = new Set(['profile'])
+const BORROWERS = new Set(['profile', 'brb', 'skinmapper'])
 
 type Lent = { access_token: string; expires_at: number } | null
 

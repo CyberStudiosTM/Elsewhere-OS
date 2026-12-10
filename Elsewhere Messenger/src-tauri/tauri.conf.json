@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Elsewhere Messenger",
-  "version": "0.2.69",
+  "version": "0.2.70",
   "identifier": "com.cyberstudiostm.elsewhere",
   "build": {
     "frontendDist": "../dist",
@@ -10,6 +10,7 @@
     "beforeBuildCommand": "npm run build"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "title": "Elsewhere Messenger",
@@ -18,7 +19,8 @@
         "resizable": true,
         "fullscreen": false,
         "visible": false,
-        "decorations": false
+        "decorations": false,
+        "transparent": true
       }
     ],
     "security": {

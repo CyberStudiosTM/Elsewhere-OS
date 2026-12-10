@@ -3,12 +3,12 @@ import { createClient, type Session, type SupabaseClient } from '@supabase/supab
 import { isWebApp, webAuthStorage } from './webApp'
 
 export type CloudProfile = { id: string; handle: string; display_name: string; created_at: string }
-export type CloudMessage = { id: string; sender_id: string; recipient_id: string; client_id: string; kind?: 'message' | 'nudge' | 'image' | 'gif'; text_body: string; created_at: string }
+export type CloudMessage = { id: string; sender_id: string; recipient_id: string; client_id: string; kind?: 'message' | 'nudge' | 'image' | 'gif' | 'auto'; text_body: string; created_at: string }
 export type CloudFriend = { user_a: string; user_b: string; requested_by: string; accepted_at: string | null }
 export type SavedAccount = { id: string; email: string }
 
 export const ACCOUNT_TERMS_VERSION = '2026-11-19-v1'
-export const ACCOUNT_SIGNUP_URL = 'https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/'
+export const ACCOUNT_SIGNUP_URL = 'https://elsewhereos.online/elsewhere-accounts/'
 const url = import.meta.env.VITE_SUPABASE_URL?.trim() || ''
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || ''
 const project = /^https:\/\/([a-z0-9]{20})\.supabase\.co\/?$/.exec(url)?.[1] || ''

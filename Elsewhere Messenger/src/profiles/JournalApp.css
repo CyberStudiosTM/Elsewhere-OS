@@ -1,0 +1,42 @@
+.ew-journal {
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 52px) max(16px, calc((100vw - 760px) / 2));
+  color: #14335a;
+  background: linear-gradient(#b8e4f6, #edf7fd 440px);
+  font: 16px/1.55 "Segoe UI", Tahoma, sans-serif;
+}
+.ew-journal a { color: #154e91; text-underline-offset: 3px; }
+.ew-journal-header, .ew-journal-card, .ew-journal-note {
+  padding: clamp(16px, 3vw, 28px);
+  margin: 0 0 16px;
+  border: 1px solid #9ebcda;
+  border-radius: 12px;
+  background: #fff;
+}
+.ew-journal-header { background: linear-gradient(#fff, #d6edff); }
+.ew-journal-header nav, .ew-journal-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ew-journal h1 { margin: 10px 0 0; font-size: clamp(29px, 5vw, 44px); overflow-wrap: anywhere; }
+.ew-journal h2 { margin: 0 0 10px; }
+.ew-journal h3, .ew-journal-list p { margin: 0; overflow-wrap: anywhere; }
+.ew-journal fieldset, .ew-journal label { display: grid; gap: 6px; }
+.ew-journal fieldset { gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ew-journal input, .ew-journal textarea, .ew-journal button {
+  border: 1px solid #8daecf;
+  border-radius: 5px;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  background: #fff;
+}
+.ew-journal textarea { resize: vertical; }
+.ew-journal button { background: #edf6ff; cursor: pointer; }
+.ew-journal button:disabled { opacity: .55; cursor: default; }
+.ew-journal button.ew-journal-primary { color: #fff; background: #15559a; }
+.ew-journal-list, .ew-journal-tags { padding: 0; list-style: none; }
+.ew-journal-list li { padding: 12px 0; border-bottom: 1px solid #d9e7f3; }
+.ew-journal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ew-journal-tags li { padding: 1px 8px; border-radius: 12px; background: #dceefb; font-size: 13px; }
+.ew-journal-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ew-journal-image { display: block; max-width: 100%; max-height: 520px; margin: 12px 0; border-radius: 6px; object-fit: contain; }
+.ew-journal [role="alert"] { color: #8b263c; }
+.ew-journal :focus-visible { outline: 2px solid #18558d; outline-offset: 3px; }

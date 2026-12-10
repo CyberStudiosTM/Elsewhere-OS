@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate'
 import { FORMAT_VERSION, SKINMAP_VERSION, SKIN_FORMAT, type SkinManifest, type SkinTheme } from './schema'
 import { imageInfo, loadSkinPackage, type LoadResult } from './packageLoader'
 import { patternPng, type PatternKind } from './patterns'
-import { STARTER_SKINS } from './stationerySkins'
+import { STARTER_SKINS, type StarterShell } from './stationerySkins'
 
 // SkinMapper editable projects: the theme plus imported images, saved on this PC.
 // Export turns a project into an .eskin package and re-checks it with the loader.
@@ -17,6 +17,8 @@ export type SkinProject = {
   assets: ProjectAsset[]
   createdAt: string
   updatedAt: string
+  /** Set when the skin was installed from the Creative Exchange (Tools → Skins → From the Exchange). */
+  origin?: { exchangeId: string; creator: string; version: string }
 }
 
 /** Starting points for Quick Create. All share the same SkinMap; Classic is the default. */
@@ -82,7 +84,26 @@ export async function newStarterProject(name: string, author: string, starter: s
     const tile = await patternPng(pattern.kind, pattern.base, pattern.ink, pattern.size)
     project.assets.push({ path: pattern.path, name: pattern.path.split('/').pop()!.replace(/\.png$/, ''), type: 'image/png', width: tile.width, height: tile.height, bytes: tile.bytes })
   }
+  if (recipe.shell) {
+    const { asset, shell } = await starterShell(recipe.shell)
+    project.assets.push(asset)
+    project.theme.shell = shell
+  }
   return project
+}
+
+/** Loads a shipped device frame: its art as a project asset, and the theme's shell pointing at it. */
+export async function starterShell(starter: StarterShell): Promise<{ asset: ProjectAsset; shell: NonNullable<SkinTheme['shell']> }> {
+  const response = await fetch(import.meta.env.BASE_URL + starter.art)
+  if (!response.ok) throw new Error('The device frame art couldn’t be loaded.')
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  const info = imageInfo(bytes)
+  if (!info) throw new Error('The device frame art is damaged.')
+  const { path, size, inset, screens, radius } = starter
+  return {
+    asset: { path, name: path.split('/').pop()!.replace(/\.[^.]+$/, ''), type: info.type, width: info.width, height: info.height, bytes },
+    shell: { trim: { path }, size, inset, screens, radius },
+  }
 }
 
 /** Adds a generated pattern tile to the project's textures. */

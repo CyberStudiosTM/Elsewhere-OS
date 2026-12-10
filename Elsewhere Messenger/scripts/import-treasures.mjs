@@ -103,16 +103,13 @@ export function collectTreasures(code, write = false) {
     const folderPath = join(incoming, folderName)
     if (!statSync(folderPath).isDirectory()) continue
     if (!category) { skipped.push(`${folderName}/ (unknown category; use one of: ${CATEGORIES.join(', ')})`); continue }
-    const packs = readdirSync(folderPath).filter(name => statSync(join(folderPath, name)).isDirectory())
-    const nested = category === 'gifs' || category === 'graphics'
-    const folders = nested ? themeFolders(folderPath) : packs.length ? packs : ['']
-    for (const pack of folders) {
+    for (const pack of themeFolders(folderPath)) {
       const packPath = join(folderPath, pack)
       const credits = readCredits(packPath)
       for (const entryFile of readdirSync(packPath, { withFileTypes: true })) {
         if (!entryFile.isFile()) continue
         const file = entryFile.name
-        if (!(category === 'gifs' ? /\.gif$/i : IMAGE).test(file)) continue
+        if (!IMAGE.test(file)) continue
         const full = join(packPath, file)
         const bytes = readFileSync(full)
         let info
@@ -125,7 +122,7 @@ export function collectTreasures(code, write = false) {
         const license = credits.license || 'Shared old-web resource. All rights belong to the original creator.'
         const sourceKey = [folderName, pack, file].filter(Boolean).join('/')
         const stem = slug(`${pack || category}-${basename(file, extname(file))}`)
-        const name = basename(file, extname(file)).replace(/[-_]+/g, ' ').slice(0, 120)
+        const name = basename(file, extname(file)).replace(/\s+please remove bg$/i, '').replace(/[-_]+/g, ' ').slice(0, 120)
         const prior = manifest.entries.find(e => e.sourceKey === sourceKey) ||
           manifest.entries.find(e => !e.sourceKey && !claimed.has(e.id) && e.category === category &&
             e.name === name && (!pack || e.tags.includes(pack.toLowerCase().slice(0, 40))) &&
@@ -137,12 +134,12 @@ export function collectTreasures(code, write = false) {
         ids.add(id)
         const fileName = `${category}/${id}${extname(file).toLowerCase()}`
         const entry = { id, name, sourceKey, category, file: fileName,
-          tags: [...pack.split('/'), category].filter(Boolean).map(tag => tag.toLowerCase().slice(0, 40)), creator: creator || 'Unknown creator',
-          source: source || 'Unknown source', license, animated: info.animated, width: info.width, height: info.height }
+          tags: [...pack.split('/'), category].filter(Boolean).map(tag => tag.toLowerCase().slice(0, 40)), creator: creator || prior?.creator || 'Unknown creator',
+          source: source || prior?.source || 'Unknown source', license: credits.license || prior?.license || license, animated: info.animated, width: info.width, height: info.height }
         sources.set(fileName, full)
         if (prior) Object.assign(prior, entry)
         else { manifest.entries.push(entry); added.push(entry) }
-        if (!creator || !source) needCredits.push(full)
+        if (entry.creator === 'Unknown creator' || entry.source === 'Unknown source') needCredits.push(full)
         if (write) {
           mkdirSync(join(target, category), { recursive: true })
           const dest = join(target, fileName)

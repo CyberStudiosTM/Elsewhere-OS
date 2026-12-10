@@ -28,7 +28,7 @@ describe('hardcoded studio pages', () => {
     const ids = new Set(STUDIO_PAGES.flatMap(p => p.pictures.map(x => x.id)))
     const studio = doc.assets.filter(a => ids.has(a.id))
     expect(studio).toHaveLength(ids.size)
-    for (const a of studio) expect(a.src).toMatch(/^https:\/\/cyberthreed\.github\.io\/CyberStudios\/elsewhere\/studio-pages\//)
+    for (const a of studio) expect(a.src).toMatch(/^https:\/\/elsewhereos\.online\/studio-pages\//)
   })
   it('keeps an existing home page as its own page', () => {
     const base = normalizeDoc({})

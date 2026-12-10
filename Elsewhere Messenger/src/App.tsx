@@ -17,6 +17,8 @@ import OwnProfilePhoto from './components/OwnProfilePhoto'
 import { useDiscordProfilePhoto } from './services/discordConnection'
 import InstagramAvatar from './components/InstagramAvatar'
 import SpotifyProfileStatus from './components/SpotifyProfileStatus'
+import { AwayLine, MyAwayLine } from './brb/BrbAwayLine'
+import { useFriendAways } from './brb/brbCloud'
 import DiscordMessageContent from './components/DiscordMessageContent'
 import { usePinnedDiscordChannels, useDiscordMessages, discordChannelId, discordContactId, sendDiscordMessage } from './services/discordBot'
 import SocialServiceFilter, { matchesSocialService, type SocialService } from './components/SocialServiceFilter'
@@ -339,6 +341,7 @@ function App({
   useEffect(()=>setDiscordReply(null),[discordId])
   const messages = useCoreHistory(coreOwner)
   const live = useElsewhereLive()
+  const friendAways = useFriendAways((buddies || []).map(profile => profile.id))
 
   const contacts = [
     ...contactDirectory(messages, coreOwner).map(contact => ({
@@ -1395,6 +1398,7 @@ function insertEmoticon(code: string) {
               </div>
 
               <p><SpotifyProfileStatus fallback="listening to: daydream.mp3" /></p>
+              <MyAwayLine />
             </div>
           </div>
 
@@ -1470,6 +1474,7 @@ function insertEmoticon(code: string) {
                           <span className="em-contact-name">
                             {contact.name}
                             {contact.note && <span> {contact.note}</span>}
+                            {contact.id.startsWith(ELSEWHERE_BUDDY_PREFIX) && <AwayLine away={friendAways[contact.id.slice(ELSEWHERE_BUDDY_PREFIX.length)]} />}
                             {'preview' in contact && typeof contact.preview === 'string' && contact.preview && <span className="ew-contact-preview" title={contact.preview}>{contact.preview}</span>}
                             {unreadCount(messages[contact.id]) + (socialUnread[contact.id] || 0) > 0 && (
                               <span className="ew-unread">
@@ -1652,7 +1657,9 @@ function insertEmoticon(code: string) {
                         </div>
                         {message.kind === 'image' || message.kind === 'gif'
                           ? <ElsewhereMediaMessage message={message} mediaUrl={cloudChat.mediaUrl} />
-                          : <div className="ew-core-message-text">{renderClassicText(message.text_body)}</div>}
+                          : message.kind === 'auto'
+                            ? <div className="ew-core-message-text ew-auto-reply"><span className="ew-auto-label">auto-response</span>{message.text_body}</div>
+                            : <div className="ew-core-message-text">{renderClassicText(message.text_body)}</div>}
                       </div>
                     ))}
                     {live.typing[cloudPerson] && <p className="ew-typing" role="status">{activeContact.name} is typing…</p>}

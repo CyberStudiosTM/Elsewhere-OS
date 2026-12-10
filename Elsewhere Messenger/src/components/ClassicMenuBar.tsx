@@ -219,12 +219,14 @@ export default function ClassicMenuBar(
                     </button>)}
                   </details>
                 })}
-                {savedSkins.length > 0 && <div className="ew-tools-label">My Skins</div>}
-                {savedSkins.map(item => <button key={item.id} type="button" title="Made in SkinMapper, worn on top of Classic"
-                  onClick={() => run(() => { props.onClassic?.(); setCustomSkin(item.id) })}>
-                  <span className="em-menu-check">{wearing === item.id ? '✓' : ''}</span>
-                  {item.name}
-                </button>)}
+                {([['My Skins', savedSkins.filter(item => !item.origin)], ['From the Exchange', savedSkins.filter(item => item.origin)]] as const).map(([label, list]) => list.length > 0 && <div key={label}>
+                  <div className="ew-tools-label">{label}</div>
+                  {list.map(item => <button key={item.id} type="button" title={item.origin ? `Shared by @${item.origin.creator} on the Creative Exchange, worn on top of Classic` : 'Made in SkinMapper, worn on top of Classic'}
+                    onClick={() => run(() => { props.onClassic?.(); setCustomSkin(item.id) })}>
+                    <span className="em-menu-check">{wearing === item.id ? '✓' : ''}</span>
+                    {item.name}
+                  </button>)}
+                </div>)}
                 <button type="button" className="em-menu-indented" onClick={() => run(() => toolbarAction({ kind: 'skinmapper' }))}>Make your own skin…</button>
     </>
   )
@@ -424,6 +426,8 @@ export default function ClassicMenuBar(
 
           {open === 'Actions' && (
             <>
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'brb' }))}>Set away message...</button>
+              <hr />
               {props.kind === 'buddy' ? (
                 <button
                   type="button"
@@ -488,7 +492,7 @@ export default function ClassicMenuBar(
 
           {open === 'Creative Studio' && (
             <>
-              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'photo' }))}>Open Creative Studio...</button>
+              <button type="button" disabled={!studioPreview} title={studioPreview ? undefined : 'Coming soon'} onClick={() => run(() => toolbarAction({ kind: 'photo' }))}>{studioPreview ? 'Open Creative Studio... (beta)' : 'Creative Studio (coming soon)'}</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'skinmapper' }))}>SkinMapper... (beta)</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'media-player' }))}>Media Player... (beta)</button>
               <button type="button" disabled={!studioPreview} title={studioPreview ? undefined : 'Coming soon'} onClick={() => run(() => toolbarAction({ kind: 'pixel-doll' }))}>{studioPreview ? 'Pixel Doll Studio... (beta)' : 'Pixel Doll Studio (coming soon)'}</button>
@@ -499,7 +503,7 @@ export default function ClassicMenuBar(
 
           {open === 'Tools' && props.kind === 'buddy' && (
             <>
-              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'photo' }))}>Creative Studio...</button>
+              <button type="button" disabled={!studioPreview} title={studioPreview ? undefined : 'Coming soon'} onClick={() => run(() => toolbarAction({ kind: 'photo' }))}>{studioPreview ? 'Creative Studio... (beta)' : 'Creative Studio (coming soon)'}</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'skinmapper' }))}>SkinMapper... (beta)</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'media-player' }))}>Media Player... (beta)</button>
               <button type="button" disabled={!studioPreview} title={studioPreview ? undefined : 'Coming soon'} onClick={() => run(() => toolbarAction({ kind: 'pixel-doll' }))}>{studioPreview ? 'Pixel Doll Studio... (beta)' : 'Pixel Doll Studio (coming soon)'}</button>

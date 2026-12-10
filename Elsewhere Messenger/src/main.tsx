@@ -21,14 +21,32 @@ import PixelDollApp from './pixeldoll/PixelDollApp'
 import ProfileApp from './profiles/ProfileApp'
 import { isProfileWindow } from './services/profiles'
 import { isPixelDollWindow } from './services/pixelDollWindow'
+import BrbApp from './brb/BrbApp'
+import { isBrbWindow } from './brb/brbCloud'
+import { isWebApp } from './services/webApp'
 
 if (isTauri() && !isToastWindow()) void invoke('apply_elsewhere_window_icon').catch(console.error)
 
-if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('designer-harness')) {
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('brb.exe')) {
+  // Dev only: a blank brb.exe page for typing the app from scratch (src/brb/BrbExe.tsx).
+  void import('./brb/BrbExe').then(({ default: BrbExe }) => createRoot(document.getElementById('root')!).render(<BrbExe />))
+} else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('designer-harness')) {
   void import('./profiles/DesignerHarness').then(({ default: Harness }) => createRoot(document.getElementById('root')!).render(<Harness />))
+} else if (isWebApp() && /[?&](feed|forums)(=|&|$)/.test(location.search)) {
+  const section = new URLSearchParams(location.search).has('forums') ? 'forums' : 'feed'
+  if (section === 'feed') {
+    void import('./profiles/FeedApp').then(({ default: FeedApp }) =>
+      createRoot(document.getElementById('root')!).render(<StrictMode><FeedApp /></StrictMode>))
+  } else {
+    void import('./profiles/CommunityApp').then(({ default: CommunityApp }) =>
+      createRoot(document.getElementById('root')!).render(<StrictMode><CommunityApp section="forums" /></StrictMode>))
+  }
+} else if (isWebApp() && new URLSearchParams(window.location.search).has('journal')) {
+  void import('./profiles/JournalApp').then(({ default: JournalApp }) =>
+    createRoot(document.getElementById('root')!).render(<StrictMode><JournalApp /></StrictMode>))
 } else createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {!isToastWindow() && !isStudioWindow() && !isSkinMapperWindow() && !isPixelDollWindow() && !isProfileWindow() && !isMediaWindow() && <PhotoBoothHost />}
-    {isMediaWindow() ? <MediaPlayerApp /> : isProfileWindow() ? <ProfileApp /> : isPixelDollWindow() ? <PixelDollApp /> : isSkinMapperWindow() ? <SkinMapperApp /> : isStudioWindow() ? <StudioApp /> : isToastWindow() ? <ToastPopup /> : new URLSearchParams(window.location.search).has('instagram-inbox') ? <InstagramInbox /> : isNativeClassicChat() || isNativeClassicLogin() ? <Classic /> : (isDeadSignalChild() ? <DeadSignal /> : <SkinHost />)}
+    {!isToastWindow() && !isStudioWindow() && !isSkinMapperWindow() && !isPixelDollWindow() && !isProfileWindow() && !isMediaWindow() && !isBrbWindow() && <PhotoBoothHost />}
+    {isBrbWindow() ? <BrbApp /> : isMediaWindow() ? <MediaPlayerApp /> : isProfileWindow() ? <ProfileApp /> : isPixelDollWindow() ? <PixelDollApp /> : isSkinMapperWindow() ? <SkinMapperApp /> : isStudioWindow() ? <StudioApp /> : isToastWindow() ? <ToastPopup /> : new URLSearchParams(window.location.search).has('instagram-inbox') ? <InstagramInbox /> : isNativeClassicChat() || isNativeClassicLogin() ? <Classic /> : (isDeadSignalChild() ? <DeadSignal /> : <SkinHost />)}
   </StrictMode>,
 )

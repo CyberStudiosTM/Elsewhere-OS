@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CUSTOM_SKIN_ATTR, CUSTOM_SKIN_KEY, classicSkinCss } from '../skinmapper/classicOverlay'
 import { mountDecorations } from '../skinmapper/decorations'
-import { listSkinProjects, type SkinProject } from '../skinmapper/skinProject'
+import { mountShell } from '../skinmapper/shell'
+import { listSkinProjects, starterShell, type SkinProject } from '../skinmapper/skinProject'
 import { SKIN_FAMILIES, STARTER_SKINS } from '../skinmapper/stationerySkins'
 import { patternPng } from '../skinmapper/patterns'
 import type { SkinTheme } from '../skinmapper/schema'
@@ -41,7 +42,9 @@ export async function loadWornSkin(id: string): Promise<Worn | null> {
       const tile = await patternPng(pattern.kind, pattern.base, pattern.ink, pattern.size)
       return { path: pattern.path, type: 'image/png', bytes: tile.bytes }
     }))
-    return { id, theme: recipe.theme, assets }
+    if (!recipe.shell) return { id, theme: recipe.theme, assets }
+    const { asset, shell } = await starterShell(recipe.shell)
+    return { id, theme: { ...recipe.theme, shell }, assets: [...assets, asset] }
   }
   const project = (await listSkinProjects()).find(item => item.id === id)
   return project ? { id: project.id, theme: project.theme, assets: project.assets } : null
@@ -49,11 +52,11 @@ export async function loadWornSkin(id: string): Promise<Worn | null> {
 
 /** Saved skins for the Skins menu, refreshed whenever the menu asks. */
 export function useSavedSkins(open: boolean) {
-  const [skins, setSkins] = useState<Pick<SkinProject, 'id' | 'name'>[]>([])
+  const [skins, setSkins] = useState<Pick<SkinProject, 'id' | 'name' | 'origin'>[]>([])
   useEffect(() => {
     if (!open) return
     let alive = true
-    void listSkinProjects().then(list => { if (alive) setSkins(list.map(({ id, name }) => ({ id, name }))) }).catch(() => {})
+    void listSkinProjects().then(list => { if (alive) setSkins(list.map(({ id, name, origin }) => ({ id, name, origin }))) }).catch(() => {})
     return () => { alive = false }
   }, [open])
   return skins
@@ -77,7 +80,8 @@ export function useWearCustomSkin(enabled: boolean) {
   useEffect(() => {
     const root = document.documentElement
     let stopDecorations = () => {}
-    const clear = () => { root.removeAttribute(CUSTOM_SKIN_ATTR); document.getElementById(STYLE_ID)?.remove(); stopDecorations() }
+    let stopShell = () => {}
+    const clear = () => { root.removeAttribute(CUSTOM_SKIN_ATTR); document.getElementById(STYLE_ID)?.remove(); stopDecorations(); stopShell(); stopShell = () => {} }
     if (!enabled || !id) { clear(); return }
     let alive = true
     const urls: string[] = []
@@ -95,7 +99,9 @@ export function useWearCustomSkin(enabled: boolean) {
       style.textContent = css
       root.setAttribute(CUSTOM_SKIN_ATTR, project.id)
       stopDecorations = mountDecorations(project.theme.decorations, asset => blobs.get(asset.path))
+      stopShell()
+      stopShell = mountShell(project.theme.shell, asset => blobs.get(asset.path))
     }).catch(clear)
-    return () => { alive = false; stopDecorations(); urls.forEach(url => URL.revokeObjectURL(url)) }
+    return () => { alive = false; stopDecorations(); stopShell(); urls.forEach(url => URL.revokeObjectURL(url)) }
   }, [enabled, id])
 }

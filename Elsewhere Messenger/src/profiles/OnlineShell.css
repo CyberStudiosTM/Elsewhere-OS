@@ -1,0 +1,111 @@
+/* Window materials and wallpaper match web-home/elsewhere-accounts/style.css. */
+.ew-online {
+  --online-ink: #0b2a4a;
+  --online-muted: #2b5677;
+  --online-accent: #0a5aa3;
+  --online-line: #cfe9f8;
+  --online-blue: linear-gradient(180deg, #8fd3ff 0%, #2d8ff0 46%, #0b5fd0 54%, #2f86e6 100%);
+  --online-wallpaper: url('/assets/elsewhere-desktop.webp');
+  display: grid;
+  min-height: 100svh;
+  align-items: start;
+  justify-items: center;
+  padding: 24px 16px 72px;
+  color: var(--online-ink);
+  background: #2f8fe0 var(--online-wallpaper) center / cover no-repeat fixed;
+  font: 14px/1.5 "Segoe UI", Tahoma, sans-serif;
+}
+.ew-online a { color: var(--online-accent); text-underline-offset: 2px; }
+.ew-online :focus-visible { outline: 2px solid #0b5fd0; outline-offset: 2px; }
+.ew-online-main {
+  width: min(100%, 880px);
+  border: 1px solid #ffffffe6;
+  border-radius: 18px;
+  background: #f4fbffee;
+  box-shadow: 0 22px 60px #0b2a4a47, inset 0 1px 0 #fff, 0 0 0 1px #9fd3f4;
+  overflow: hidden;
+}
+.ew-online:has(.ew-online-signin) { align-items: center; padding-bottom: 140px; }
+.ew-online-main:has(.ew-online-signin) { width: min(100%, 480px); }
+@supports (backdrop-filter: blur(1px)) {
+  .ew-online-main { background: #ffffffbd; backdrop-filter: blur(14px) saturate(1.3); }
+}
+.ew-online-window-bar {
+  display: flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 14px;
+  color: #fff; font-weight: 700; background: var(--online-blue);
+  box-shadow: inset 0 1px 0 #ffffffaa, inset 0 -1px 0 #0a4ea8;
+  text-shadow: 0 1px 2px #06306e;
+}
+.ew-online-window-bar img, .ew-online-hero img { flex: none; object-fit: contain; }
+.ew-online-hero {
+  display: flex; align-items: center; gap: 9px; min-height: 96px; padding: 12px 18px;
+  border-bottom: 1px solid var(--online-line);
+  background: radial-gradient(circle at 92% 20%, #fff 0 18%, transparent 48%), linear-gradient(110deg, #d4f0ff, #ecf9ff 55%, #f6fcff);
+}
+.ew-online-hero img { filter: drop-shadow(0 4px 8px #0b5fd040); }
+.ew-online-hero h1 { margin: 0 0 4px; font-size: 20px; line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.ew-online-hero p { margin: 0; color: var(--online-muted); overflow-wrap: anywhere; }
+.ew-online-tabs { display: flex; gap: 6px; padding: 10px 18px 0; }
+.ew-online-tabs a {
+  flex: 1; padding: 8px 6px; border: 1px solid #8cc6ea; border-bottom: 0; border-radius: 12px 12px 0 0;
+  color: #0b4fb0; font-weight: 700; text-align: center; text-decoration: none; background: linear-gradient(#fff, #dff3ff);
+}
+.ew-online-tabs a[aria-current] { color: #fff; text-shadow: 0 1px 2px #06306e; border-color: #0a4ea8; background: var(--online-blue); }
+.ew-online-tabs a:hover:not([aria-current]) { border-color: #3fc4f0; }
+.ew-online-panel { padding: 20px 22px; }
+.ew-online-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ew-online-signin p { margin: 0; }
+.ew-online-footer {
+  display: flex; flex-wrap: wrap; gap: 7px 16px; padding: 11px 18px;
+  border-top: 1px solid var(--online-line); background: linear-gradient(#f4fbff, #e4f4fd);
+}
+.ew-online-card, .ew-online-note {
+  min-width: 0; margin: 0 0 12px; padding: 14px 16px; border: 1px solid #bfe0f5;
+  border-radius: 12px; background: #f8fdffeb;
+}
+.ew-online-note { padding-block: 8px; background: #effaff; }
+.ew-online-panel > :last-child { margin-bottom: 0; }
+.ew-online h2 { margin: 0 0 9px; font-size: 17px; line-height: 1.2; color: #0a5aa3; }
+.ew-online h3, .ew-online-list p { margin: 0; overflow-wrap: anywhere; }
+.ew-online small, .ew-online time { color: var(--online-muted); }
+.ew-online fieldset, .ew-online label { display: grid; gap: 6px; }
+.ew-online fieldset { gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ew-online label { font-weight: 700; }
+.ew-online label small { font-weight: 400; }
+.ew-online input, .ew-online textarea, .ew-online select { width: 100%; min-width: 0; min-height: 40px; padding: 7px 12px; border: 1px solid #8cc6ea; border-radius: 12px; color: #1b3048; font: inherit; background: #fff; box-shadow: inset 0 2px 4px #0b2a4a14; }
+.ew-online input:focus, .ew-online textarea:focus, .ew-online select:focus { outline: none; border-color: #3fc4f0; box-shadow: inset 0 2px 4px #0b2a4a14, 0 0 0 3px #3fc4f055; }
+.ew-online textarea { resize: vertical; }
+.ew-online button, .ew-online a.ew-online-primary {
+  min-height: 38px; padding: 6px 16px; border: 1px solid #8cc6ea; border-radius: 19px;
+  color: #0b4fb0; background: linear-gradient(#fff, #dff3ff); font: inherit; font-weight: 700; cursor: pointer;
+}
+.ew-online button:disabled { opacity: .55; cursor: default; }
+.ew-online button.ew-online-primary, .ew-online a.ew-online-primary {
+  padding-inline: 22px; border-color: #3f9a1f; color: #fff; text-shadow: 0 1px 1px #24620c;
+  text-decoration: none; background: linear-gradient(#d8ffb8 0%, #8fe060 45%, #4fb028 55%, #7cd650 100%);
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 3px 8px #2a6a1040;
+}
+.ew-online button.ew-online-primary:not(:disabled):hover, .ew-online a.ew-online-primary:hover { background: linear-gradient(#e6ffd0 0%, #9ee870 45%, #5abd30 55%, #8ae05e 100%); }
+.ew-online-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ew-online-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(210px, 1fr); gap: 12px; align-items: start; }
+.ew-online-list, .ew-online-tags { padding: 0; list-style: none; }
+.ew-online-list > li { padding: 10px 0; border-bottom: 1px solid var(--online-line); overflow-wrap: anywhere; }
+.ew-online-list > li:last-child { border-bottom: 0; }
+.ew-online-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ew-online-tags li { padding: 1px 8px; border-radius: 12px; background: #dff3ff; font-size: 12px; }
+.ew-online-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ew-online-image { display: block; max-width: 100%; max-height: 520px; margin: 10px 0; border-radius: 8px; object-fit: contain; }
+.ew-online [role="alert"] { color: #8b263c; }
+.ew-online nav.ew-online-card { display: flex; flex-wrap: wrap; gap: 8px 13px; }
+.ew-online nav.ew-online-card a[aria-current] { font-weight: 700; }
+@media (max-width: 700px) {
+  .ew-online { background-attachment: scroll; background-position: 30% center; }
+  .ew-online-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 390px) {
+  .ew-online-hero { padding-left: 7px; }
+  .ew-online-hero img { width: 52px; height: 52px; }
+  .ew-online-hero h1 { font-size: 18px; }
+  .ew-online-panel { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .ew-online { background-attachment: scroll; } }

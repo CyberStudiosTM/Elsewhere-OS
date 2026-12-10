@@ -137,16 +137,35 @@ export function drawMiniUi(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.restore()
 }
 
-export function drawStrokes(ctx: CanvasRenderingContext2D, strokes: { points: number[]; color: string; size: number }[]) {
+export function drawStrokes(ctx: CanvasRenderingContext2D, strokes: import('./studioModel').Stroke[]) {
   ctx.save()
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'
   for (const stroke of strokes) {
     if (stroke.points.length < 2) continue
-    ctx.strokeStyle = stroke.color; ctx.lineWidth = stroke.size
+    ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over'
+    ctx.strokeStyle = stroke.erase ? '#000' : stroke.color
+    ctx.lineWidth = stroke.size
     ctx.beginPath(); ctx.moveTo(stroke.points[0], stroke.points[1])
     for (let i = 2; i < stroke.points.length; i += 2) ctx.lineTo(stroke.points[i], stroke.points[i + 1])
     if (stroke.points.length === 2) ctx.lineTo(stroke.points[0] + .1, stroke.points[1])
     ctx.stroke()
   }
   ctx.restore()
+}
+
+export function drawShape(ctx: CanvasRenderingContext2D, w: number, h: number, style: import('./studioModel').ShapeStyle, color: string) {
+  ctx.fillStyle = color
+  if (style === 'rectangle') {
+    ctx.fillRect(0, 0, w, h)
+    return
+  }
+  ctx.beginPath()
+  if (style === 'ellipse') ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2)
+  else {
+    ctx.moveTo(w / 2, 0)
+    ctx.lineTo(w, h)
+    ctx.lineTo(0, h)
+    ctx.closePath()
+  }
+  ctx.fill()
 }

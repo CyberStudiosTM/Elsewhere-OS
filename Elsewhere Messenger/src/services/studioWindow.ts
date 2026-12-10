@@ -10,6 +10,7 @@ export const STUDIO_OPEN_PHOTO = 'elsewhere:studio:open-photo'
 export type StudioOpen = { photo?: string; photos?: string[]; layout?: string; source?: string | null; sourceName?: string }
 
 export function isStudioWindow() {
+  if (!import.meta.env.DEV) return false
   if (isTauri()) return getCurrentWindow().label === STUDIO_LABEL
   return new URLSearchParams(window.location.search).has('studio')
 }
@@ -26,6 +27,7 @@ function studioUrl(open: StudioOpen) {
 
 let opening = false
 export async function openStudio(open: StudioOpen = {}) {
+  if (!import.meta.env.DEV) return
   if (!isTauri()) { window.open('/' + studioUrl(open).replace(/^index\.html/, ''), '_blank', 'noopener'); return }
   if (opening) return
   opening = true

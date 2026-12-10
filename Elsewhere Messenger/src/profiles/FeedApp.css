@@ -1,0 +1,10 @@
+.ew-feed { width: min(100%, 660px); margin-inline: auto; }
+.ew-feed-byline { display: flex; align-items: center; gap: 9px; }
+.ew-feed-byline a { font-weight: 700; overflow-wrap: anywhere; }
+.ew-feed-byline small { display: block; }
+.ew-feed-initial { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border: 1px solid #8cc6ea; border-radius: 12px; background: linear-gradient(#fff, #d4edff); font-weight: 700; }
+.ew-feed-post p { margin: 10px 0; }
+.ew-feed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--online-line); }
+.ew-feed-actions button, .ew-feed-actions a, .ew-feed-byline button.ew-feed-remove { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+.ew-feed-actions button[aria-pressed=true] { background: var(--online-blue); color: #fff; text-shadow: 0 1px #06306e; }
+.ew-feed-remove { margin-left: auto; }

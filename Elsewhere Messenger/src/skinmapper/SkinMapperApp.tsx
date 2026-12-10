@@ -15,6 +15,7 @@ import {
 } from './skinProject'
 import SliceEditor from './SliceEditor'
 import DecorationsPanel from './DecorationsPanel'
+import ShareSkinDialog from './ShareSkinDialog'
 import PlayerSkinEditor, { PlayerTemplatePicker } from './PlayerSkinEditor'
 import { deletePlayerSkin, listPlayerSkins, playerSkinFromPackage, type PlayerSkinRecord } from '../media/playerSkins'
 import { PATTERNS, type PatternKind } from './patterns'
@@ -60,6 +61,7 @@ export default function SkinMapperApp() {
   const [findings, setFindings] = useState<Finding[] | null>(null)
   const [notice, setNotice] = useState('')
   const [menu, setMenu] = useState('')
+  const [sharing, setSharing] = useState(false)
   const assetInput = useRef<HTMLInputElement>(null)
   const [assetFolder, setAssetFolder] = useState<AssetFolder>('frames')
   const [patternOpen, setPatternOpen] = useState(false)
@@ -181,7 +183,7 @@ export default function SkinMapperApp() {
     </div>
     <div className="sm-app-menubar" onPointerDown={event => event.stopPropagation()}>
       {([
-        ['File', [['Save  (Ctrl+S)', () => void save()], ['Export .eskin…', () => void exportSkin()], ['Back to Welcome', () => { if (!dirty || window.confirm('Leave without saving?')) setProject(null) }], ['Close', closeWindow]]],
+        ['File', [['Save  (Ctrl+S)', () => void save()], ['Export .eskin…', () => void exportSkin()], ['Share to Exchange…', () => { if (check().some(item => item.severity === 'error')) setNotice('Fix the errors in Check Skin before sharing.'); else setSharing(true) }], ['Back to Welcome', () => { if (!dirty || window.confirm('Leave without saving?')) setProject(null) }], ['Close', closeWindow]]],
         ['Edit', [['Undo  (Ctrl+Z)', undo], ['Redo  (Ctrl+Y)', redo]]],
         ['View', [['Sign-In', () => setView('sign-in')], ['Buddy List', () => setView('buddy-list')], ['Conversation', () => setView('conversation')], ['Notification', () => setView('notification')]]],
         ['Tools', [['Check Skin', () => { check() }], ['Classic transcript', () => change(theme => ({ ...theme, transcript: 'classic' }))], ['Bubble transcript', () => change(theme => ({ ...theme, transcript: 'bubble' }))]]],
@@ -291,6 +293,7 @@ export default function SkinMapperApp() {
         </div>
       </section>
     </div>
+    {sharing && project && <ShareSkinDialog project={project} onClose={() => setSharing(false)} onShared={message => { setSharing(false); setNotice(message) }} />}
     {notice && <div className="sm-toast-note" role="status">{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
     <input ref={assetInput} type="file" hidden multiple accept="image/png,image/webp,image/jpeg,image/gif" onChange={event => { void addAssets(event.target.files); event.target.value = '' }} />
   </div>

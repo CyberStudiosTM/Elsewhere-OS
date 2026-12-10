@@ -7,9 +7,13 @@
     "identifier": "opener:allow-open-url",
     "allow": [
       { "url": "https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/" },
+      { "url": "https://elsewhereos.online/elsewhere-accounts/" },
       { "url": "https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/terms.html" },
+      { "url": "https://elsewhereos.online/elsewhere-accounts/terms.html" },
       { "url": "https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/privacy.html" },
-      { "url": "https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/license.html" }
+      { "url": "https://elsewhereos.online/elsewhere-accounts/privacy.html" },
+      { "url": "https://cyberthreed.github.io/CyberStudios/elsewhere-accounts/license.html" },
+      { "url": "https://elsewhereos.online/elsewhere-accounts/license.html" }
     ]
   }]
 }

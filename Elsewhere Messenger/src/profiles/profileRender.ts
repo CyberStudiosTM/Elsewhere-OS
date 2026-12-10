@@ -776,7 +776,7 @@ export function renderDesignPage(host: HTMLElement, data: ProfileData, actions: 
 // the saved profile is never changed. Cover becomes the home page (any old home moves to its own page),
 // and pages the profile already has with the same name are left alone.
 export const STUDIO_PROFILE = 'cyberthreed'
-export const STUDIO_PAGE_PICTURES = 'https://cyberthreed.github.io/CyberStudios/elsewhere/studio-pages/'
+export const STUDIO_PAGE_PICTURES = 'https://elsewhereos.online/studio-pages/'
 // Each studio page brings its own background and top-bar colors, matched to that page's design.
 const STUDIO_SKINS: Record<string, { bg: string; pattern: string; accent: string; ink: string; rail: string }> = {
   home: { bg: '#050605', pattern: 'steel', accent: '#6ff0f2', ink: '#d8e8d0', rail: 'steel' },

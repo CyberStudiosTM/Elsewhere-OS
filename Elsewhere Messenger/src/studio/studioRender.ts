@@ -1,8 +1,8 @@
-import { studioStickers } from './studioStickers'
+import { studioArtwork, studioBackgrounds } from './studioStickers'
 import { readLocalImage } from '../services/messengerMedia'
 import { getTreasureFile } from '../services/treasureVaultDb'
 import { getTreasure, treasureUrl, treasureRevision } from '../services/webTreasures'
-import { drawMiniUi, drawStationery, drawStrokes } from './studioDrawn'
+import { drawMiniUi, drawShape, drawStationery, drawStrokes } from './studioDrawn'
 import { FILTERS, TEXT_STYLES, type FrameLayer, type Layer, type StudioDoc, type TextLayer } from './studioModel'
 
 // Draws a Studio document to a new canvas for export. Editing handles and panels are
@@ -30,7 +30,7 @@ export function mediaBlob(id: string, kind: 'local' | 'treasure' | 'studio-stick
     found = (async () => {
       if (kind === 'local') return (await readLocalImage(id)) || null
       if (kind === 'studio-sticker') {
-        const sticker = studioStickers.get(id)
+        const sticker = studioArtwork.get(id)
         if (!sticker) return null
         const response = await fetch(sticker.url)
         return response.ok ? response.blob() : null
@@ -153,7 +153,20 @@ async function drawLayer(ctx: CanvasRenderingContext2D, layer: Layer) {
     // Empty photo spots aren't part of the finished image.
   } else if (layer.type === 'stationery') drawStationery(ctx, layer.w, layer.h, layer.style, layer.color)
   else if (layer.type === 'mini-ui') drawMiniUi(ctx, layer.w, layer.h, layer.style, layer.title, layer.lines)
-  else if (layer.type === 'draw') { ctx.scale(layer.w / layer.baseW, layer.h / layer.baseH); drawStrokes(ctx, layer.strokes) }
+  else if (layer.type === 'shape') drawShape(ctx, layer.w, layer.h, layer.style, layer.color)
+  else if (layer.type === 'draw') {
+    // Composite the eraser against this drawing only. Other layers stay intact.
+    const drawing = document.createElement('canvas')
+    const matrix = ctx.getTransform()
+    drawing.width = Math.max(1, Math.round(layer.w * Math.hypot(matrix.a, matrix.b)))
+    drawing.height = Math.max(1, Math.round(layer.h * Math.hypot(matrix.c, matrix.d)))
+    const ink = drawing.getContext('2d')
+    if (ink) {
+      ink.scale(drawing.width / layer.baseW, drawing.height / layer.baseH)
+      drawStrokes(ink, layer.strokes)
+      ctx.drawImage(drawing, 0, 0, layer.w, layer.h)
+    }
+  }
   else if (layer.type === 'image') {
     const image = await bitmap(layer.mediaId, layer.mediaKind)
     if (image) {
@@ -188,8 +201,19 @@ export async function renderDoc(doc: StudioDoc, opaque?: string, size = 1): Prom
   // Everything is drawn from the original files at the final size, so resizing never blurs twice.
   ctx.scale(size, size)
   ctx.imageSmoothingQuality = 'high'
-  const fill = opaque || (doc.background === 'transparent' ? '' : doc.background)
+  const hasBackdrop = studioBackgrounds.has(doc.background)
+  const fill = opaque || (hasBackdrop || doc.background === 'transparent' ? '' : doc.background)
   if (fill) { ctx.fillStyle = fill; ctx.fillRect(0, 0, doc.width, doc.height) }
+  if (hasBackdrop) {
+    const backdrop = await bitmap(doc.background, 'studio-sticker')
+    if (backdrop) {
+      const box = doc.backgroundBox || { x: 0, y: 0, w: doc.width, h: doc.height }
+      const scale = Math.max(box.w / backdrop.width, box.h / backdrop.height)
+      const sw = box.w / scale, sh = box.h / scale
+      ctx.drawImage(backdrop, (backdrop.width - sw) / 2, (backdrop.height - sh) / 2, sw, sh, box.x, box.y, box.w, box.h)
+      backdrop.close()
+    }
+  }
   if (doc.photoId) {
     const photo = await bitmap(doc.photoId, 'local')
     if (photo) {

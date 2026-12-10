@@ -1,4 +1,4 @@
-import { studioStickers } from './studioStickers'
+import { studioArtwork, studioBackgrounds } from './studioStickers'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { emit, listen } from '@tauri-apps/api/event'
@@ -7,12 +7,12 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { saveLocalImage } from '../services/messengerMedia'
 import { useTreasureRevision, loadTreasures, type Treasure } from '../services/webTreasures'
 import {
-  CANVAS_PRESETS, COLLAGE_LAYOUTS, FILTERS, FRAMES, RESIZE_MODES, STARTER_STICKERS, TEXT_STYLES, blankDoc, collageDoc, resizeDoc, drawLayer, miniUiLayer, stationeryLayer, frameLayer, imageLayer, newId, stickerLayer, textLayer,
-  type CollageLayout, type FilterName, type ResizeMode, type FrameStyle, type Layer, type StudioDoc, type StudioProject, type TextStyle,
+  CANVAS_PRESETS, COLLAGE_LAYOUTS, FILTERS, FRAMES, RESIZE_MODES, STARTER_STICKERS, TEXT_STYLES, SHAPES, blankDoc, collageDoc, cropDoc, resizeDoc, shapeLayer, drawLayer, miniUiLayer, stationeryLayer, frameLayer, imageLayer, newId, stickerLayer, textLayer,
+  type CanvasBox, type DrawLayer, type ShapeStyle, type CollageLayout, type FilterName, type ResizeMode, type FrameStyle, type Layer, type StudioDoc, type StudioProject, type TextStyle,
 } from './studioModel'
 import { canvasToBlob, mediaBlob, mediaUrl, renderDoc, textFont, thumbnail } from './studioRender'
 import { removeBackground, type CutoutOptions } from './backgroundRemover'
-import { MINI_UI, STATIONERY, drawMiniUi, drawStationery, drawStrokes, type MiniUiStyle, type StationeryStyle } from './studioDrawn'
+import { MINI_UI, STATIONERY, drawMiniUi, drawShape, drawStationery, drawStrokes, type MiniUiStyle, type StationeryStyle } from './studioDrawn'
 import {
   addMyTreasure, clearRecovery, deleteProject, findDuplicateTreasure, listMyTreasures, listProjects, loadProject, loadRecovery,
   removeMyTreasure, saveProject, saveRecovery, watchMyTreasures, type MyTreasure,
@@ -27,9 +27,11 @@ import './Studio.css'
 // Elsewhere Creative Studio (Phase 1b): Cloudscape workspace with the four approved zones.
 // Left Toolbox · center Canvas · right Decoration Desk (Library / Edit / Layers) · bottom Quick Drawer.
 
-type Category = 'stickers' | 'frames' | 'text' | 'stationery' | 'treasures' | 'filters' | 'mini-ui' | 'draw' | 'collage'
+type Category = 'stickers' | 'frames' | 'text' | 'stationery' | 'treasures' | 'filters' | 'mini-ui' | 'draw' | 'collage' | 'backgrounds' | 'shapes'
 const CATEGORIES: { id: Category; label: string; icon: string; ready: boolean }[] = [
   { id: 'stickers', label: 'Stickers', icon: '🎀', ready: true },
+  { id: 'backgrounds', label: 'Backgrounds', icon: '🌄', ready: true },
+  { id: 'shapes', label: 'Shapes', icon: '🔷', ready: true },
   { id: 'frames', label: 'Frames', icon: '🖼️', ready: true },
   { id: 'text', label: 'Text', icon: '🔤', ready: true },
   { id: 'stationery', label: 'Stationery', icon: '📎', ready: true },
@@ -39,6 +41,7 @@ const CATEGORIES: { id: Category; label: string; icon: string; ready: boolean }[
   { id: 'draw', label: 'Draw & Stamps', icon: '🖌️', ready: true },
   { id: 'collage', label: 'Collage', icon: '🧩', ready: true },
 ]
+type Pen = { mode: 'off' | 'brush' | 'eraser'; color: string; size: number }
 type DeskTab = 'library' | 'edit' | 'layers'
 type Recent = { kind: 'sticker'; glyph: string } | { kind: 'treasure'; id: string; name: string } | { kind: 'frame'; style: FrameStyle }
   | { kind: 'photo' | 'studio-sticker'; id: string; name: string; w: number; h: number }
@@ -87,6 +90,11 @@ export default function StudioApp() {
   const [category, setCategory] = useState<Category>('stickers')
   const [tab, setTab] = useState<DeskTab>('library')
   const [zoom, setZoom] = useState(0)
+  const [pan, setPan] = useState(false)
+  const panStart = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+  const [cropping, setCropping] = useState(false)
+  const [crop, setCrop] = useState<CanvasBox | null>(null)
+  const cropStart = useRef<{ x: number; y: number } | null>(null)
   const [workspace, setWorkspace] = useState(() => readJson(WORKSPACE, { drawer: true }))
   const [recents, setRecents] = useState<Recent[]>(() => readJson(RECENTS, []))
   const [favorites, setFavorites] = useState<Recent[]>(() => readJson(FAVORITES, []))
@@ -102,12 +110,13 @@ export default function StudioApp() {
   const addImageInput = useRef<HTMLInputElement>(null)
   const treasureInput = useRef<HTMLInputElement>(null)
   const slotInput = useRef<HTMLInputElement>(null)
-  const [pen, setPen] = useState<{ on: boolean; color: string; size: number }>({ on: false, color: '#e8578a', size: 12 })
+  const [pen, setPen] = useState<Pen>({ mode: 'off', color: '#e8578a', size: 12 })
   const penStroke = useRef<{ layerId: string; before: StudioDoc } | null>(null)
   const fillingSlot = useRef<string | null>(null)
   const stageWrap = useRef<HTMLDivElement>(null)
 
   const doc = project?.doc
+  const backdrop = doc && studioBackgrounds.get(doc.background)
   const layer = doc?.layers.find(item => item.id === selected) || null
 
   // Start: a photo from the Booth, a saved project, or the start screen (with recovery if any).
@@ -520,6 +529,32 @@ export default function StudioApp() {
     return clamp(Math.min((box.clientWidth - 48) / doc.width, (box.clientHeight - 48) / doc.height), .05, 2)
   }
   const scale = zoom || fitScale()
+  function canvasPoint(event: ReactPointerEvent<HTMLElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale }
+  }
+
+  function drawingPoint(event: ReactPointerEvent<HTMLElement>, item: DrawLayer) {
+    const { x, y } = canvasPoint(event)
+    const dx = x - item.x - item.w / 2
+    const dy = y - item.y - item.h / 2
+    const angle = item.rotation * Math.PI / 180
+    const localX = (dx * Math.cos(angle) + dy * Math.sin(angle)) * (item.flipX ? -1 : 1)
+    const localY = -dx * Math.sin(angle) + dy * Math.cos(angle)
+    return [(localX / item.w + .5) * item.baseW, (localY / item.h + .5) * item.baseH]
+  }
+
+  function stopCrop() { setCropping(false); setCrop(null); cropStart.current = null }
+
+  function finishStroke(cancel = false) {
+    const state = penStroke.current
+    penStroke.current = null
+    if (!state) return
+    if (cancel) { preview(() => state.before); return }
+    setPast(list => [...list.slice(-79), state.before])
+    setFuture([])
+    setDirty(true)
+  }
 
   // Dragging, resizing and rotating on the canvas.
   const drag = useRef<{ id: string; mode: 'move' | 'resize' | 'rotate'; startX: number; startY: number; origin: Layer; before: StudioDoc; centerX: number; centerY: number; moved: boolean } | null>(null)
@@ -674,6 +709,10 @@ export default function StudioApp() {
         </div>}
       </div>)}
       <div className="ew-studio-quick">
+        <button type="button" aria-pressed={pan} title="Drag to pan a zoomed canvas"
+          onClick={() => { stopCrop(); setPen({ ...pen, mode: 'off' }); setPan(!pan) }}>Pan</button>
+        <button type="button" aria-pressed={cropping}
+          onClick={() => { if (cropping) stopCrop(); else { setPan(false); setPen({ ...pen, mode: 'off' }); setCropping(true) } }}>Crop</button>
         <button type="button" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">↶</button>
         <button type="button" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Y)">↷</button>
         <button type="button" onClick={() => void saveEditable()} title="Save project (Ctrl+S)">💾 Save</button>
@@ -685,15 +724,31 @@ export default function StudioApp() {
       <nav className="ew-studio-toolbox" aria-label="Decorating tools">
         {CATEGORIES.map(item => <button key={item.id} type="button" className={category === item.id ? 'is-active' : ''}
           aria-pressed={category === item.id} title={item.ready ? item.label : item.label + ' (coming in Phase 2)'}
-          onClick={() => { setCategory(item.id); setTab('library') }}>
+          onClick={() => { stopCrop(); setPan(false); if (item.id !== 'draw') setPen({ ...pen, mode: 'off' }); setCategory(item.id); setTab('library') }}>
           <span aria-hidden="true">{item.icon}</span><small>{item.label}</small>
         </button>)}
         <SkinMotif skin={look} slot="toolbox" />
       </nav>
 
-      <main className="ew-studio-canvas-wrap" ref={stageWrap} onPointerDown={() => setSelected(null)}>
+      <main className={'ew-studio-canvas-wrap' + (pan ? ' is-panning' : '')} ref={stageWrap}
+        onPointerDownCapture={event => {
+          if (!pan || event.button !== 0) return
+          event.stopPropagation()
+          const view = event.currentTarget
+          view.setPointerCapture(event.pointerId)
+          panStart.current = { x: event.clientX, y: event.clientY, left: view.scrollLeft, top: view.scrollTop }
+        }}
+        onPointerMove={event => {
+          const start = panStart.current
+          if (start) event.currentTarget.scrollTo(start.left + start.x - event.clientX, start.top + start.y - event.clientY)
+        }}
+        onLostPointerCapture={() => { panStart.current = null }}
+        onPointerDown={() => { if (!cropping && !pan) setSelected(null) }}>
         <div className={'ew-studio-stage' + (doc.background === 'transparent' ? ' is-transparent' : '')}
-          style={{ width: doc.width * scale, height: doc.height * scale, background: doc.background === 'transparent' ? undefined : doc.background }}>
+          style={{ width: doc.width * scale, height: doc.height * scale, backgroundColor: backdrop || doc.background === 'transparent' ? undefined : doc.background }}>
+          {backdrop && <div className="ew-studio-backdrop"><img src={backdrop.url} alt="" draggable={false}
+            style={doc.backgroundBox && { left: doc.backgroundBox.x * scale, top: doc.backgroundBox.y * scale,
+              width: doc.backgroundBox.w * scale, height: doc.backgroundBox.h * scale }} /></div>}
           {doc.photoId && <StudioImage id={doc.photoId} kind="local" className="ew-studio-photo" style={{ filter: FILTERS[doc.filter].css(doc.filterStrength),
             ...(doc.photoBox ? { left: doc.photoBox.x * scale, top: doc.photoBox.y * scale, width: doc.photoBox.w * scale, height: doc.photoBox.h * scale, inset: 'auto' } : {}) }} />}
           {doc.layers.map(item => <div key={item.id}
@@ -710,46 +765,65 @@ export default function StudioApp() {
               <span className="ew-studio-handle is-rotate" onPointerDown={event => startDrag(event, item, 'rotate')} onPointerMove={moveDrag} onPointerUp={endDrag} title="Drag to rotate (Shift: free angle)" />
             </>}
           </div>)}
-          {pen.on && <div className="ew-studio-pen-overlay"
-          onPointerDown={event => {
-            event.stopPropagation()
-            try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId) } catch { /* keep drawing without capture */ }
-            const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-            const x = (event.clientX - rect.left) / scale, y = (event.clientY - rect.top) / scale
-            const stroke = { points: [x, y], color: pen.color, size: pen.size }
-            const existing = selected ? doc.layers.find(item => item.id === selected && item.type === 'draw') : undefined
-            if (existing && existing.type === 'draw') {
-              penStroke.current = { layerId: existing.id, before: doc }
-              preview(current => ({ ...current, layers: current.layers.map(item => item.id === existing.id && item.type === 'draw' ? { ...item, strokes: [...item.strokes, { ...stroke, points: [x * item.baseW / item.w - item.x * item.baseW / item.w, y * item.baseH / item.h - item.y * item.baseH / item.h] }] } : item) }))
-            } else {
-              const made = drawLayer(doc)
-              made.strokes = [stroke]
-              penStroke.current = { layerId: made.id, before: doc }
-              preview(current => ({ ...current, layers: [...current.layers, made] }))
-              setSelected(made.id)
-            }
-          }}
-          onPointerMove={event => {
-            const state = penStroke.current
-            if (!state) return
-            const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-            const x = (event.clientX - rect.left) / scale, y = (event.clientY - rect.top) / scale
-            preview(current => ({ ...current, layers: current.layers.map(item => {
-              if (item.id !== state.layerId || item.type !== 'draw') return item
-              const strokes = [...item.strokes]
-              const last = strokes[strokes.length - 1]
-              const lx = (x - item.x) * item.baseW / item.w, ly = (y - item.y) * item.baseH / item.h
-              strokes[strokes.length - 1] = { ...last, points: [...last.points, Math.round(lx * 10) / 10, Math.round(ly * 10) / 10] }
-              return { ...item, strokes }
-            }) }))
-          }}
-          onPointerUp={() => {
-            const state = penStroke.current
-            penStroke.current = null
-            if (!state) return
-            setPast(list => [...list.slice(-79), state.before]); setFuture([]); setDirty(true)
-          }} />}
+          {pen.mode !== 'off' && !pan && <div className="ew-studio-pen-overlay"
+            onPointerDown={event => {
+              if (event.button !== 0 || penStroke.current) return
+              event.stopPropagation()
+              const existing = layer?.type === 'draw' && !layer.locked && !layer.hidden ? layer : null
+              if (pen.mode === 'eraser' && !existing) { setNotice('Select an unlocked drawing layer to erase.'); return }
+              event.currentTarget.setPointerCapture(event.pointerId)
+              const item = existing || drawLayer(doc)
+              const stroke = { points: drawingPoint(event, item), color: pen.color, size: pen.size, erase: pen.mode === 'eraser' }
+              penStroke.current = { layerId: item.id, before: doc }
+              const updated = { ...item, strokes: [...item.strokes, stroke] }
+              preview(current => ({ ...current, layers: existing ? current.layers.map(other => other.id === item.id ? updated : other) : [...current.layers, updated] }))
+              setSelected(item.id)
+            }}
+            onPointerMove={event => {
+              const state = penStroke.current
+              if (!state || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+              const item = doc.layers.find(layer => layer.id === state.layerId)
+              if (item?.type !== 'draw') return
+              const point = drawingPoint(event, item)
+              preview(current => ({ ...current, layers: current.layers.map(other => {
+                if (other.id !== state.layerId || other.type !== 'draw') return other
+                const stroke = other.strokes.at(-1)
+                return stroke ? { ...other, strokes: [...other.strokes.slice(0, -1), { ...stroke, points: [...stroke.points, ...point] }] } : other
+              }) }))
+            }}
+            onPointerUp={() => finishStroke()} onLostPointerCapture={() => finishStroke(true)} />}
+          {cropping && <div className="ew-studio-pen-overlay ew-studio-crop-overlay"
+            onPointerDown={event => {
+              if (event.button !== 0) return
+              event.stopPropagation()
+              event.currentTarget.setPointerCapture(event.pointerId)
+              cropStart.current = canvasPoint(event)
+              setCrop(null)
+            }}
+            onPointerMove={event => {
+              const start = cropStart.current
+              if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+              const point = canvasPoint(event)
+              const x = clamp(Math.floor(Math.min(start.x, point.x)), 0, doc.width)
+              const y = clamp(Math.floor(Math.min(start.y, point.y)), 0, doc.height)
+              const w = clamp(Math.ceil(Math.max(start.x, point.x)), x, doc.width) - x
+              const h = clamp(Math.ceil(Math.max(start.y, point.y)), y, doc.height) - y
+              setCrop({ x, y, w, h })
+            }}
+            onLostPointerCapture={() => { cropStart.current = null }}>
+            {crop && <div className="ew-studio-crop-box" style={{ left: crop.x * scale, top: crop.y * scale, width: crop.w * scale, height: crop.h * scale }} />}
+          </div>}
         </div>
+        {cropping && <div className="ew-studio-crop-actions">
+          <span>{crop ? `${crop.w} × ${crop.h}px` : 'Drag to select the crop area'}</span>
+          <button type="button" disabled={!crop?.w || !crop?.h} onClick={() => {
+            if (!crop?.w || !crop.h) return
+            commit(current => cropDoc(current, crop))
+            setZoom(0)
+            stopCrop()
+          }}>Apply crop</button>
+          <button type="button" onClick={stopCrop}>Cancel</button>
+        </div>}
         <div className="ew-studio-zoom">{Math.round(scale * 100)}% · {doc.width}×{doc.height}px · dashed edge = what gets saved</div>
       </main>
 
@@ -764,9 +838,10 @@ export default function StudioApp() {
             onAddImage={() => addImageInput.current?.click()}
             onUploadMine={() => treasureInput.current?.click()} onMine={addMine} onCollage={startCollage}
             onStationery={style => doc && addLayer(stationeryLayer(doc, style))} onMiniUi={style => doc && addLayer(miniUiLayer(doc, style))}
-            pen={pen} onPen={next => { setPen(next); if (next.on) setSelected(null) }}
+            pen={pen} onPen={next => { setPan(false); stopCrop(); setPen(next) }}
             onFilter={(filter, strength) => commit(current => ({ ...current, filter, filterStrength: strength }))}
-            onBackground={background => commit(current => ({ ...current, background }))} />}
+            onShape={style => addLayer(shapeLayer(doc, style))}
+            onBackground={background => commit(current => ({ ...current, background, backgroundBox: undefined }))} />}
           {tab === 'edit' && layer?.type === 'slot' && <div className="ew-studio-edit"><p className="ew-studio-hint">This is an empty photo spot.</p>
             <button type="button" className="ew-studio-add" onClick={() => chooseSlotPhoto(layer.id)}>📷 Choose a photo…</button></div>}
           {tab === 'edit' && layer?.type !== 'slot' && <EditPanel layer={layer} onChange={patch => layer && updateLayer(layer.id, patch)}
@@ -819,7 +894,7 @@ export default function StudioApp() {
       onOpenProject={found => { if (dirty && !window.confirm('Open this project? Unsaved changes to the current one will be lost.')) return; setProject(found); setPast([]); setFuture([]); setSelected(null); setSaved(true); setDirty(false); setDialog('') }}
       onEditImage={(blob, name) => { if (dirty && !window.confirm('Start a new project? Unsaved changes to the current one will be lost.')) return; void editGalleryImage(blob, name) }} />}
     {dialog === 'export' && <ExportDialog onClose={() => setDialog('')} onExport={(type, fill, size) => void exportImage(type, fill, size)}
-      hasTransparency={doc.background === 'transparent'} width={doc.width} height={doc.height} />}
+      hasTransparency={doc.background === 'transparent' || studioBackgrounds.has(doc.background)} width={doc.width} height={doc.height} />}
     {dialog === 'resize' && <CanvasSizeDialog title="Canvas size" current={{ width: doc.width, height: doc.height }} onClose={() => setDialog('')}
       onApply={(width, height, mode, asCopy, label) => applyResize(width, height, mode, asCopy, label)} />}
     {dialog === 'new' && <CanvasSizeDialog title="New blank canvas" onClose={() => setDialog('')} onApply={(width, height) => newBlank(width, height)} />}
@@ -862,7 +937,7 @@ function StudioImage({ id, kind, className, style }: { id: string; kind: 'local'
   return <img src={url} alt="" className={className} style={style} draggable={false} />
 }
 
-function DrawnCanvas({ layer, scale }: { layer: Extract<Layer, { type: 'stationery' | 'mini-ui' | 'draw' }>; scale: number }) {
+function DrawnCanvas({ layer, scale }: { layer: Extract<Layer, { type: 'stationery' | 'mini-ui' | 'draw' | 'shape' }>; scale: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current
@@ -876,13 +951,14 @@ function DrawnCanvas({ layer, scale }: { layer: Extract<Layer, { type: 'statione
     ctx.clearRect(0, 0, layer.w, layer.h)
     if (layer.type === 'stationery') drawStationery(ctx, layer.w, layer.h, layer.style, layer.color)
     else if (layer.type === 'mini-ui') drawMiniUi(ctx, layer.w, layer.h, layer.style, layer.title, layer.lines)
+    else if (layer.type === 'shape') drawShape(ctx, layer.w, layer.h, layer.style, layer.color)
     else { ctx.scale(layer.w / layer.baseW, layer.h / layer.baseH); drawStrokes(ctx, layer.strokes) }
   })
   return <canvas ref={ref} className="ew-studio-fill" />
 }
 
 function LayerView({ layer, scale }: { layer: Layer; scale: number }) {
-  if (layer.type === 'stationery' || layer.type === 'mini-ui' || layer.type === 'draw') return <DrawnCanvas layer={layer} scale={scale} />
+  if (layer.type === 'stationery' || layer.type === 'mini-ui' || layer.type === 'draw' || layer.type === 'shape') return <DrawnCanvas layer={layer} scale={scale} />
   if (layer.type === 'slot') return <span className="ew-studio-slot" style={{ fontSize: Math.max(10, Math.min(layer.w, layer.h) * scale * .08) }}>📷<br />Add a photo</span>
   if (layer.type === 'image') return <StudioImage id={layer.mediaId} kind={layer.mediaKind} className="ew-studio-fill" style={layer.cover ? { objectFit: 'cover' } : undefined} />
   if (layer.type === 'sticker') return <span className="ew-studio-sticker" style={{ fontSize: layer.h * scale * .86 }}>{layer.glyph}</span>
@@ -906,14 +982,15 @@ function FramePreview({ layer, scale }: { layer: Extract<Layer, { type: 'frame' 
     boxShadow: layer.style === 'sky-glass' ? `inset 0 0 0 ${width * .18}px rgba(255,255,255,.85)` : undefined }} />
 }
 
-function Library({ category, doc, treasures, onStudioSticker, onSticker, onFrame, onText, onTreasure, onAddImage, onFilter, onBackground, onUploadMine, onMine, onCollage, onStationery, onMiniUi, pen, onPen }: {
+function Library({ category, doc, treasures, onStudioSticker, onSticker, onFrame, onText, onTreasure, onAddImage, onFilter, onBackground, onUploadMine, onMine, onCollage, onStationery, onMiniUi, onShape, pen, onPen }: {
   category: Category; doc: StudioDoc; treasures: Treasure[] | null
   onStudioSticker: (item: { kind: 'studio-sticker'; id: string; name: string; w: number; h: number }) => void
   onSticker: (glyph: string) => void; onFrame: (style: FrameStyle) => void; onText: (style: TextStyle) => void
   onTreasure: (item: Treasure) => void; onAddImage: () => void; onFilter: (filter: FilterName, strength: number) => void; onBackground: (value: string) => void
   onUploadMine: () => void; onMine: (item: MyTreasure) => void; onCollage: (layout: CollageLayout) => void
   onStationery: (style: StationeryStyle) => void; onMiniUi: (style: MiniUiStyle) => void
-  pen: { on: boolean; color: string; size: number }; onPen: (pen: { on: boolean; color: string; size: number }) => void
+  onShape: (style: ShapeStyle) => void
+  pen: Pen; onPen: (pen: Pen) => void
 }) {
   const [mine, setMine] = useState<MyTreasure[]>(listMyTreasures)
   useEffect(() => watchMyTreasures(() => setMine(listMyTreasures())), [])
@@ -926,6 +1003,25 @@ function Library({ category, doc, treasures, onStudioSticker, onSticker, onFrame
     onClick: () => setPreview({ image, credit, place }),
     onDoubleClick: () => { setPreview(null); place() },
   })
+  const gridColumns = { gridTemplateColumns: `repeat(auto-fill, minmax(${thumb}px, 1fr))` }
+  const artwork = (folder: string, term = search.trim().toLowerCase()) => [...studioArtwork.values()]
+    .filter(art => art.folder === folder && (art.pack + ' ' + art.name).toLowerCase().includes(term))
+    .map(art => (
+      <button key={art.id} type="button" className="ew-studio-tile" style={{ height: thumb }}
+        title={art.pack ? art.name + ' · ' + art.pack : art.name} aria-label={art.name}
+        {...pick(<img src={art.url} alt={art.name} draggable={false} />, '', () => {
+          const img = new Image()
+          const place = () => {
+            if (img.naturalWidth && img.naturalHeight) {
+              onStudioSticker({ kind: 'studio-sticker', id: art.id, name: art.name, w: img.naturalWidth, h: img.naturalHeight })
+            }
+          }
+          img.onload = place
+          img.src = art.url
+        })}>
+        <img src={art.url} alt="" className="ew-studio-tile-img" draggable={false} loading="lazy" />
+      </button>
+    ))
   const previewCard = preview && <div className="ew-studio-preview" role="dialog" aria-label="Preview">
     <div className="ew-studio-preview-img">{preview.image}</div>
     {preview.credit && <small>{preview.credit}</small>}
@@ -943,35 +1039,50 @@ function Library({ category, doc, treasures, onStudioSticker, onSticker, onFrame
       {previewCard}
       <input type="search" className="ew-studio-search" aria-label="Search stickers" placeholder="Search stickers or packs"
         value={search} onChange={event => setSearch(event.target.value)} />
-      <div className="ew-studio-grid" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${thumb}px, 1fr))` }}>
-        {Array.from(studioStickers.values()).filter(art => (art.pack + ' ' + art.name).toLowerCase().includes(search.trim().toLowerCase())).map(art => (
-          <button key={art.id} type="button" className="ew-studio-tile" style={{ height: thumb }}
-            title={art.pack} aria-label={'Sticker from ' + art.pack} {...pick(<img src={art.url} alt="" draggable={false} />, '', () => {
-              const img = new Image(); img.src = art.url
-              const go = () => { if (img.naturalWidth && img.naturalHeight) onStudioSticker({ kind: 'studio-sticker', id: art.id, name: '', w: img.naturalWidth, h: img.naturalHeight }) }
-              if (img.complete) go(); else img.onload = go
-            })}>
-            <img src={art.url} alt="" className="ew-studio-tile-img" draggable={false} />
-          </button>
-        ))}
+      <div className="ew-studio-grid" style={gridColumns}>
+        {artwork('studio-stickers')}
         {list.map(glyph => <button key={glyph} type="button" className="ew-studio-tile" style={{ fontSize: thumb * .55, height: thumb }} onClick={() => onSticker(glyph)} title="Add sticker">{glyph}</button>)}
       </div>
       <label className="ew-studio-slider">Thumbnail size<input type="range" min={40} max={110} value={thumb} onChange={event => setThumb(Number(event.target.value))} /></label>
     </>
   }
   if (category === 'stationery') return <div className="ew-studio-list">
-    <p className="ew-studio-hint">Drawn by Elsewhere. Your own stationery packs will appear here too once added. Change colors in Edit.</p>
+    {previewCard}
+    <div className="ew-studio-grid" style={gridColumns}>{artwork('studio-stationary', '')}</div>
     {(Object.keys(STATIONERY) as StationeryStyle[]).map(style => <button key={style} type="button" onClick={() => onStationery(style)}>📎 {STATIONERY[style]}</button>)}
+  </div>
+  if (category === 'backgrounds') return <div className="ew-studio-list">
+    <label className="ew-studio-field">Canvas color
+      <select value={studioBackgrounds.has(doc.background) ? '' : doc.background} onChange={event => onBackground(event.target.value)}>
+        {studioBackgrounds.has(doc.background) && <option value="" disabled>Image background</option>}
+        <option value="#ffffff">Pearl white</option><option value="#dff1ff">Sky</option><option value="#ffe3f0">Strawberry milk</option>
+        <option value="#fff6df">Vanilla</option><option value="transparent">Transparent</option>
+      </select>
+    </label>
+    {!studioBackgrounds.size && <p className="ew-studio-hint">Add image files to studio-backgrounds to use them here.</p>}
+    <div className="ew-studio-grid" style={gridColumns}>
+      {[...studioBackgrounds.values()].map(art => <button key={art.id} type="button" className="ew-studio-tile"
+        style={{ height: thumb }} title={art.name} aria-label={art.name} aria-pressed={doc.background === art.id} onClick={() => onBackground(art.id)}>
+        <img src={art.url} alt="" className="ew-studio-tile-img" draggable={false} loading="lazy" />
+      </button>)}
+    </div>
+  </div>
+  if (category === 'shapes') return <div className="ew-studio-list">
+    {(Object.keys(SHAPES) as ShapeStyle[]).map(style => <button key={style} type="button" onClick={() => onShape(style)}>{SHAPES[style]}</button>)}
   </div>
   if (category === 'mini-ui') return <div className="ew-studio-list">
     <p className="ew-studio-hint">Little pretend windows for your photo. You type every word in them. They never show your real chats.</p>
     {(Object.keys(MINI_UI) as MiniUiStyle[]).map(style => <button key={style} type="button" onClick={() => onMiniUi(style)}>💬 {MINI_UI[style]}</button>)}
   </div>
   if (category === 'draw') return <div className="ew-studio-list">
-    <button type="button" className={pen.on ? 'is-active' : ''} aria-pressed={pen.on} onClick={() => onPen({ ...pen, on: !pen.on })}>🖌️ {pen.on ? 'Drawing… (click to stop)' : 'Draw on your photo'}</button>
-    <label className="ew-studio-field">Pen color<input type="color" value={pen.color} onChange={event => onPen({ ...pen, color: event.target.value })} /></label>
-    <label className="ew-studio-slider">Pen size {pen.size}px<input type="range" min={2} max={60} value={pen.size} onChange={event => onPen({ ...pen, size: Number(event.target.value) })} /></label>
-    <p className="ew-studio-hint">Each drawing session becomes its own layer you can move, hide or delete. Stamps are in Stickers.</p>
+    <div className="ew-studio-row">
+      <button type="button" aria-pressed={pen.mode === 'brush'} onClick={() => onPen({ ...pen, mode: pen.mode === 'brush' ? 'off' : 'brush' })}>Brush</button>
+      <button type="button" aria-pressed={pen.mode === 'eraser'} onClick={() => onPen({ ...pen, mode: pen.mode === 'eraser' ? 'off' : 'eraser' })}>Eraser</button>
+      <button type="button" onClick={() => onPen({ ...pen, mode: 'off' })}>Select</button>
+    </div>
+    <label className="ew-studio-field">Brush color<input type="color" value={pen.color} onChange={event => onPen({ ...pen, color: event.target.value })} /></label>
+    <label className="ew-studio-slider">Size {pen.size}px<input type="range" min={2} max={120} value={pen.size} onChange={event => onPen({ ...pen, size: Number(event.target.value) })} /></label>
+    <p className="ew-studio-hint">Erase from the selected drawing layer. Use Select to pick a different layer.</p>
   </div>
   if (category === 'collage') return <div className="ew-studio-list">
     <p className="ew-studio-hint">Start a strip or collage, then click each photo spot to fill it. Your current project stays saved if you saved it.</p>
@@ -990,11 +1101,6 @@ function Library({ category, doc, treasures, onStudioSticker, onSticker, onFrame
       onClick={() => onFilter(name, doc.filterStrength)}>{FILTERS[name].label}</button>)}
     <label className="ew-studio-slider">Strength {Math.round(doc.filterStrength * 100)}%
       <input type="range" min={0} max={100} value={Math.round(doc.filterStrength * 100)} onChange={event => onFilter(doc.filter, Number(event.target.value) / 100)} /></label>
-    <label className="ew-studio-field">Background
-      <select value={doc.background} onChange={event => onBackground(event.target.value)}>
-        <option value="#ffffff">Pearl white</option><option value="#dff1ff">Sky</option><option value="#ffe3f0">Strawberry milk</option>
-        <option value="#fff6df">Vanilla</option><option value="transparent">Transparent</option>
-      </select></label>
   </div>
   // Web Treasures: the Elsewhere Collection (built in, credited) and My Treasures (the person's own uploads).
   const term = search.toLowerCase()
@@ -1057,7 +1163,7 @@ function EditPanel({ layer, onChange, onDuplicate, onDelete, onForward, onBackwa
       </div>
       <label className="ew-studio-check"><input type="checkbox" checked={layer.outline === 'transparent'} onChange={event => onChange({ outline: event.target.checked ? 'transparent' : '#e8578a' })} /> No outline</label>
     </>}
-    {layer.type === 'stationery' && <label className="ew-studio-field">Color<input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value })} /></label>}
+    {(layer.type === 'stationery' || layer.type === 'shape') && <label className="ew-studio-field">Color<input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value })} /></label>}
     {layer.type === 'mini-ui' && <>
       <label className="ew-studio-field">Window title<input value={layer.title} maxLength={60} onChange={event => onChange({ title: event.target.value })} /></label>
       <label className="ew-studio-field">{layer.style === 'chat' ? 'Messages (one per line, like “name: message”)' : layer.style === 'player' ? 'Song, then artist (one per line)' : 'Message'}
@@ -1065,7 +1171,7 @@ function EditPanel({ layer, onChange, onDuplicate, onDelete, onForward, onBackwa
       <p className="ew-studio-hint">Pretend text only. Elsewhere never fills this from your real chats.</p>
     </>}
     {layer.type === 'frame' && <label className="ew-studio-field">Frame color<input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value })} /></label>}
-    <label className="ew-studio-slider">Opacity {Math.round(layer.opacity * 100)}%<input type="range" min={5} max={100} value={Math.round(layer.opacity * 100)} onChange={event => onChange({ opacity: Number(event.target.value) / 100 })} /></label>
+    <label className="ew-studio-slider">Opacity {Math.round(layer.opacity * 100)}%<input type="range" min={0} max={100} value={Math.round(layer.opacity * 100)} onChange={event => onChange({ opacity: Number(event.target.value) / 100 })} /></label>
     <label className="ew-studio-slider">Rotation {layer.rotation}°<input type="range" min={-180} max={180} value={layer.rotation} onChange={event => onChange({ rotation: Number(event.target.value) })} /></label>
     <div className="ew-studio-row">
       <label className="ew-studio-check"><input type="checkbox" checked={layer.flipX} onChange={event => onChange({ flipX: event.target.checked })} /> Flip</label>

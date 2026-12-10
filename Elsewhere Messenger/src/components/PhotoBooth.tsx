@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveLocalImage } from '../services/messengerMedia'
 import { listenForStudioPhotos, stagePhoto, watchPhotoBoothOpen, type BoothSource } from '../services/photoBooth'
 import { toolbarAction } from '../services/toolbarActions'
+import { useStudioPreview } from '../services/previewFeatures'
 import './PhotoBooth.css'
 
 // Elsewhere Camera Booth ♡ and the "Your Photo ♡" preview (Studio Phase 1a).
@@ -39,6 +40,8 @@ export default function PhotoBoothHost() {
 }
 
 function PhotoBooth({ source, onClose }: { source: BoothSource; onClose: () => void }) {
+  // Creative Studio is still being built: strips and decorating open only for the studio's own account.
+  const studio = useStudioPreview()
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const attempt = useRef(0)
@@ -289,7 +292,7 @@ function PhotoBooth({ source, onClose }: { source: BoothSource; onClose: () => v
             {name === 'Effects' && <>
               <button type="button" role="menuitemcheckbox" aria-checked={mirror} onClick={() => setMirror(value => !value)}>{mirror ? '✓ ' : ''}Mirror</button>
               <button type="button" role="menuitemcheckbox" aria-checked={grid} onClick={() => setGrid(value => !value)}>{grid ? '✓ ' : ''}Grid</button>
-              <span className="ew-booth-menu-note">Filters, frames and stickers are in Creative Studio.</span>
+              <span className="ew-booth-menu-note">{studio ? 'Filters, frames and stickers are in Creative Studio.' : 'Filters, frames and stickers are coming soon in Creative Studio.'}</span>
             </>}
           </div>}
         </div>)}
@@ -314,9 +317,9 @@ function PhotoBooth({ source, onClose }: { source: BoothSource; onClose: () => v
           <button type="button" onClick={retake} disabled={busy}>Retake</button>
           <button type="button" className="ew-booth-primary" onClick={() => void usePhoto()} disabled={busy || Boolean(useDisabledReason)}
             title={useDisabledReason || 'Add this photo to your message. You choose when to send it.'}>Use Photo</button>
-          <button type="button" className="ew-booth-studio" onClick={() => void toPhotoStudio()} disabled={busy}
-            title="Decorate this photo with filters, frames and stickers.">
-            <span className="ew-booth-berry" aria-hidden="true">🍓</span> Take photo to Creative Studio ✧</button>
+          <button type="button" className="ew-booth-studio" onClick={() => void toPhotoStudio()} disabled={busy || !studio}
+            title={studio ? 'Decorate this photo with filters, frames and stickers.' : 'Coming soon'}>
+            <span className="ew-booth-berry" aria-hidden="true">🍓</span> {studio ? 'Take photo to Creative Studio ✧' : 'Creative Studio (coming soon)'}</button>
         </div>
         {useDisabledReason && <p className="ew-booth-hint">{useDisabledReason}</p>}
         <div className="ew-booth-secondary"><button type="button" onClick={savePhoto} disabled={busy}>Save Photo</button></div>
@@ -345,7 +348,7 @@ function PhotoBooth({ source, onClose }: { source: BoothSource; onClose: () => v
           <button type="button" className="ew-booth-shutter" onClick={capture} disabled={camera !== 'on' || countdown > 0} aria-label="Take photo" title="Take photo" />
           <label className="ew-booth-control">Shots
             <select value={shots} onChange={event => { setShots(Number(event.target.value) as 1 | 2 | 4); clearTray() }}>
-              <option value={1}>Single photo</option><option value={2}>2-shot strip</option><option value={4}>4-shot strip</option>
+              <option value={1}>Single photo</option><option value={2} disabled={!studio}>2-shot strip{studio ? '' : ' (coming soon)'}</option><option value={4} disabled={!studio}>4-shot strip{studio ? '' : ' (coming soon)'}</option>
             </select>
           </label>
           <label className="ew-booth-control">Shape

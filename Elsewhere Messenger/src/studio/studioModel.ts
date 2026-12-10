@@ -62,10 +62,14 @@ export type FrameLayer = LayerBase & { type: 'frame'; style: FrameStyle; color: 
 import type { MiniUiStyle, StationeryStyle } from './studioDrawn'
 export type StationeryLayer = LayerBase & { type: 'stationery'; style: StationeryStyle; color: string }
 export type MiniUiLayer = LayerBase & { type: 'mini-ui'; style: MiniUiStyle; title: string; lines: string[] }
-export type Stroke = { points: number[]; color: string; size: number }
+export type Stroke = { points: number[]; color: string; size: number; erase?: boolean }
+export const SHAPES = { rectangle: 'Rectangle', ellipse: 'Ellipse', triangle: 'Triangle' } as const
+export type ShapeStyle = keyof typeof SHAPES
+export type ShapeLayer = LayerBase & { type: 'shape'; style: ShapeStyle; color: string }
+export type CanvasBox = { x: number; y: number; w: number; h: number }
 /** Pen drawing. Points are in the layer's original size (baseW × baseH) and scale with it. */
 export type DrawLayer = LayerBase & { type: 'draw'; strokes: Stroke[]; baseW: number; baseH: number }
-export type Layer = ImageLayer | StickerLayer | TextLayer | FrameLayer | SlotLayer | StationeryLayer | MiniUiLayer | DrawLayer
+export type Layer = ImageLayer | StickerLayer | TextLayer | FrameLayer | SlotLayer | StationeryLayer | MiniUiLayer | DrawLayer | ShapeLayer
 
 export type StudioDoc = {
   /** What it's for: a decorated photo, a photo strip or a collage (strips save to Photo Strips). */
@@ -77,6 +81,7 @@ export type StudioDoc = {
   /** Where the base photo sits after the canvas was resized (fills the whole canvas when missing). */
   photoBox?: { x: number; y: number; w: number; h: number }
   background: string
+  backgroundBox?: CanvasBox
   filter: FilterName
   filterStrength: number
   layers: Layer[]
@@ -153,8 +158,30 @@ export function resizeDoc(doc: StudioDoc, width: number, height: number, mode: R
   })
   return {
     ...doc, width, height, layers,
+    backgroundBox: doc.backgroundBox && {
+      x: round(ox + doc.backgroundBox.x * scale), y: round(oy + doc.backgroundBox.y * scale),
+      w: round(doc.backgroundBox.w * scale), h: round(doc.backgroundBox.h * scale),
+    },
     photoBox: doc.photoId ? { x: round(ox + box.x * scale), y: round(oy + box.y * scale), w: round(box.w * scale), h: round(box.h * scale) } : undefined,
   }
+}
+
+/** Trim the canvas without resampling any of its contents. */
+export function cropDoc(doc: StudioDoc, box: CanvasBox): StudioDoc {
+  const full = { x: 0, y: 0, w: doc.width, h: doc.height }
+  const shift = <T extends CanvasBox>(item: T): T => ({ ...item, x: item.x - box.x, y: item.y - box.y })
+  return {
+    ...doc, width: box.w, height: box.h,
+    photoBox: doc.photoId ? shift(doc.photoBox || full) : undefined,
+    backgroundBox: doc.background.startsWith('studio-backgrounds:') ? shift(doc.backgroundBox || full) : undefined,
+    layers: doc.layers.map(shift),
+  }
+}
+
+export function shapeLayer(doc: StudioDoc, style: ShapeStyle): ShapeLayer {
+  const w = Math.max(1, Math.round(doc.width * .28))
+  const h = Math.max(1, Math.round(doc.height * .24))
+  return { ...base(SHAPES[style], doc, w, h), type: 'shape', style, color: '#e8578a' }
 }
 
 export function blankDoc(width = 1200, height = 900): StudioDoc {

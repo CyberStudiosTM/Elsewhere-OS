@@ -229,3 +229,36 @@ export function configureMainWindowForSkin(
 
   return task
 }
+
+/** Device shells: the main window takes the device frame's size, stays that size and drops its rectangular shadow. */
+export function fitMainWindowToShell(width: number, height: number): Promise<void> {
+  if (!canOpenNativeChat()) return Promise.resolve()
+  const task = mainWindowQueue.then(async () => {
+    const nativeWindow = getCurrentWindow()
+    if (await nativeWindow.isMaximized()) await nativeWindow.unmaximize()
+    await nativeWindow.setMaximizable(false)
+    await nativeWindow.setMinSize(null)
+    await nativeWindow.setSize(new LogicalSize(width, height))
+    await nativeWindow.setMinSize(new LogicalSize(width, height))
+    await nativeWindow.setResizable(false)
+    await nativeWindow.setShadow(false)
+    // The device is much bigger than the buddy list: keep all of it on screen.
+    await nativeWindow.center()
+    configuredMode = 'shell'
+  })
+  mainWindowQueue = task.catch(() => {})
+  return task
+}
+
+/** Takes the device shell off: the buddy list window gets its normal size, shadow and resizing back. */
+export function restoreMainWindowAfterShell(): Promise<void> {
+  if (!canOpenNativeChat()) return Promise.resolve()
+  const task = mainWindowQueue.then(async () => {
+    const nativeWindow = getCurrentWindow()
+    await nativeWindow.setResizable(true)
+    await nativeWindow.setShadow(true)
+    configuredMode = null
+  })
+  mainWindowQueue = task.catch(() => {})
+  return task.then(() => configureMainWindowForSkin('classic'))
+}

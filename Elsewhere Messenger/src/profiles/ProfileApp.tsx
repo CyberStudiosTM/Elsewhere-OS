@@ -10,6 +10,7 @@ import { ELSEWHERE_BUDDY_PREFIX } from '../services/connectedClient'
 import Designer from './Designer'
 import HomeApp from './HomeApp'
 import ExchangeApp from './ExchangeApp'
+import BrbProfileCard from '../brb/BrbProfileCard'
 import './profileRender.css'
 import './ProfileApp.css'
 
@@ -319,7 +320,7 @@ export default function ProfileApp() {
           <small>Privacy is checked by Elsewhere’s server, so hidden things are never sent to people who can’t see them.</small>
         </details>
       </aside>}
-      <main className="pa-view">{previewData ? <Preview data={previewData} onOpen={open} buttons={buttons} onChanged={() => void load()} /> : !error && <p className="pa-loading">Loading…</p>}</main>
+      <main className="pa-view">{previewData?.handle && <BrbProfileCard handle={previewData.handle} />}{previewData ? <Preview data={previewData} onOpen={open} buttons={buttons} onChanged={() => void load()} /> : !error && <p className="pa-loading">Loading…</p>}</main>
     </div>}
   </div>
 }

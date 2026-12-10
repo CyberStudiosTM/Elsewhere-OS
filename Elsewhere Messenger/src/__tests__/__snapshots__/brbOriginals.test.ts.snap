@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the five original brb skins draw exactly as before > bubblegum-bloodbath square 1`] = `
+{
+  "full": "ac02c429:174629",
+  "glitter": "8eee8a9d:158075",
+  "wavy": "fcc14abc:138540",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > bubblegum-bloodbath story 1`] = `
+{
+  "full": "4fe86043:278106",
+  "glitter": "fffb8b3b:255984",
+  "wavy": "315006fe:230724",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > candy-pack square 1`] = `
+{
+  "full": "ae4d3aaa:85636",
+  "glitter": "68273023:69082",
+  "wavy": "af9fc31f:49547",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > candy-pack story 1`] = `
+{
+  "full": "cf38e25c:113381",
+  "glitter": "d5038901:91259",
+  "wavy": "ded8635e:65999",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > classic square 1`] = `
+{
+  "full": "40e01db9:5248",
+  "glitter": "a8cb77df:6444",
+  "wavy": "10ad78bb:5106",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > classic story 1`] = `
+{
+  "full": "f0441437:5265",
+  "glitter": "f27d444a:6466",
+  "wavy": "51d0fafb:5116",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > dead-signal square 1`] = `
+{
+  "full": "fe896f99:9253",
+  "glitter": "c0bab978:10483",
+  "wavy": "6b0d0076:9635",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > dead-signal story 1`] = `
+{
+  "full": "d7600e46:12627",
+  "glitter": "a9343578:13863",
+  "wavy": "6b4cc559:13000",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > deadly-good square 1`] = `
+{
+  "full": "930710d3:84975",
+  "glitter": "62ee1283:68421",
+  "wavy": "946f08ac:48886",
+}
+`;
+
+exports[`the five original brb skins draw exactly as before > deadly-good story 1`] = `
+{
+  "full": "5b8d5d4:115285",
+  "glitter": "740e6134:93163",
+  "wavy": "2579d403:67903",
+}
+`;

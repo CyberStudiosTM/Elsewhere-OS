@@ -9,7 +9,9 @@ import type { PatternKind } from './patterns'
 
 export type StarterPattern = { path: string; kind: PatternKind; base: string; ink: string; size?: number }
 export type SkinFamily = 'Neapolitan' | 'Mint Choco' | 'Frutiger Evil' | 'Windows 7' | 'Elsewhaero Signature' | 'Deadly Good'
-export type StarterSkin = { label: string; family: SkinFamily; theme: SkinTheme; patterns: StarterPattern[] }
+export type StarterSkin = { label: string; family: SkinFamily; theme: SkinTheme; patterns: StarterPattern[]; shell?: StarterShell }
+/** A device frame shipped with the app (public/<art>), worn as the skin's shell. Numbers are CSS pixels at `size`. */
+export type StarterShell = Omit<NonNullable<SkinTheme['shell']>, 'trim'> & { art: string; path: string }
 /** Official collections, in menu order. Every verified skin belongs to one. */
 export const SKIN_FAMILIES: { family: SkinFamily; name: string }[] = [
   { family: 'Deadly Good', name: 'Deadly Good Connections' },
@@ -434,3 +436,59 @@ export const STARTER_SKINS: Record<string, StarterSkin> = {
       contacts: { kind: 'sparkle', base: '#1a0a29', ink: '#7b3fb0', size: 36 }, transcript: { kind: 'sparkle', base: '#150822', ink: '#5e2a8c', size: 48 }, header: { kind: 'sparkle', base: '#3a1660', ink: '#ff8fd0', size: 30 } }),
   ]),
 }
+
+// Elsewhaero Signature device frames: the 3D art from the approved concepts, worn around the buddy list.
+// The buddy list fills the left screen; the right screen waits for conversations to dock in.
+const SIGNATURE_SHELLS: Record<string, StarterShell> = {
+  candycall: {
+    art: 'skins/signature/candycall-docked.webp', path: 'assets/frames/candycall-docked.webp',
+    size: [1278, 762], inset: [144, 541, 221, 382], radius: 14,
+    screens: [{ x: 754, y: 157, width: 465, height: 386, label: 'Conversation' }],
+  },
+  'prism-pager': {
+    art: 'skins/signature/prism-pager-docked.webp', path: 'assets/frames/prism-pager-docked.webp',
+    size: [1193, 625], inset: [76, 574, 149, 278], radius: 10,
+    screens: [{ x: 650, y: 89, width: 458, height: 397, label: 'Conversation' }],
+  },
+  'orbit-relay': {
+    art: 'skins/signature/orbit-relay-docked.webp', path: 'assets/frames/orbit-relay-docked.webp',
+    size: [1213, 594], inset: [74, 667, 120, 201], radius: 10,
+    screens: [{ x: 601, y: 104, width: 475, height: 380, label: 'Conversation' }],
+  },
+  'bubbleline': {
+    art: 'skins/signature/bubbleline-docked.webp', path: 'assets/frames/bubbleline-docked.webp',
+    size: [1066, 596], inset: [99, 557, 97, 203], radius: 10,
+    screens: [{ x: 521, y: 113, width: 437, height: 386, label: 'Conversation' }],
+  },
+  'signal-switchboard': {
+    art: 'skins/signature/signal-switchboard-docked.webp', path: 'assets/frames/signal-switchboard-docked.webp',
+    size: [1059, 599], inset: [87, 583, 112, 154], radius: 9,
+    screens: [{ x: 487, y: 114, width: 414, height: 370, label: 'Conversation' }],
+  },
+  'chromapop': {
+    art: 'skins/signature/chromapop-docked.webp', path: 'assets/frames/chromapop-docked.webp',
+    size: [1111, 745], inset: [178, 567, 167, 200], radius: 13,
+    screens: [{ x: 556, y: 200, width: 455, height: 383, label: 'Conversation' }],
+  },
+  'pixelpulse': {
+    art: 'skins/signature/pixelpulse-docked.webp', path: 'assets/frames/pixelpulse-docked.webp',
+    size: [1067, 800], inset: [194, 534, 206, 148], radius: 15,
+    screens: [{ x: 543, y: 194, width: 487, height: 402, label: 'Conversation' }],
+  },
+  'halolink': {
+    art: 'skins/signature/halolink-docked.webp', path: 'assets/frames/halolink-docked.webp',
+    size: [1291, 779], inset: [195, 617, 184, 293], radius: 14,
+    screens: [{ x: 695, y: 195, width: 462, height: 400, label: 'Conversation' }],
+  },
+  'butterfly-dock': {
+    art: 'skins/signature/butterfly-dock-docked.webp', path: 'assets/frames/butterfly-dock-docked.webp',
+    size: [1186, 881], inset: [221, 603, 260, 232], radius: 14,
+    screens: [{ x: 590, y: 226, width: 384, height: 395, label: 'Conversation' }],
+  },
+  'dreambeacon': {
+    art: 'skins/signature/dreambeacon-docked.webp', path: 'assets/frames/dreambeacon-docked.webp',
+    size: [1124, 886], inset: [294, 594, 192, 200], radius: 13,
+    screens: [{ x: 540, y: 294, width: 381, height: 400, label: 'Conversation' }],
+  },
+}
+for (const [key, shell] of Object.entries(SIGNATURE_SHELLS)) if (STARTER_SKINS[key]) STARTER_SKINS[key].shell = shell

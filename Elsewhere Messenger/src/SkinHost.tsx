@@ -1,5 +1,7 @@
 import ToolbarDialogs from './components/ToolbarDialogs'
 import { openMediaPlayer } from './media/mediaWindow'
+import { openBrb } from './brb/brbWindow'
+import BrbHost from './brb/BrbHost'
 import { openStudio } from './services/studioWindow'
 import { openSkinMapper } from './services/skinMapperWindow'
 import { openPixelDoll } from './services/pixelDollWindow'
@@ -259,6 +261,7 @@ export default function SkinHost() {
         if (request.kind === 'skinmapper') { void openSkinMapper().catch(console.error); return }
         if (request.kind === 'pixel-doll') { void openPixelDoll().catch(console.error); return }
         if (request.kind === 'media-player') { void openMediaPlayer().catch(console.error); return }
+        if (request.kind === 'brb') { void openBrb().catch(console.error); return }
         if (request.kind === 'profile') { void openProfile(request.handle || 'me', Boolean(request.edit)).catch(console.error); return }
         if (request.kind === 'open-contact' && request.personId) { window.dispatchEvent(new CustomEvent(OPEN_TOOLBAR_CONTACT, { detail: request.personId })); return }
         if (request.kind === 'photo') {
@@ -400,6 +403,7 @@ export default function SkinHost() {
       {instagramSettingsFor && <InstagramContactSettings key={instagramSettingsFor} threadId={instagramSettingsFor} onClose={()=>setInstagramSettingsFor(null)} />}
       <UpdateCheck skin={skin} />
       <FeedbackDialog skin={skin} />
+      <BrbHost userId={cloudUserId} presence={session.signedIn ? session.profile?.presence : undefined} skin={skin} />
       <WelcomeDialog skin={skin} signedIn={Boolean(socialAccount && session.signedIn)} />
       {treasuresOpen && <WebTreasuresPanel skin={skin} onClose={() => setTreasuresOpen(false)} />}
       {accountPanel && <ConnectedMessenger key={accountPanel.resetPassword ? 'reset' : 'accounts'} skin={skin} mode={accountPanel.mode} personId={accountPanel.personId} resetPassword={accountPanel.resetPassword} onClose={() => setAccountPanel(undefined)} />}

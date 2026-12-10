@@ -1,0 +1,35 @@
+/* The welcome-back / away-message prompt in the main window, styled like each skin's toast (ToastPopup.css). */
+.ew-brb-prompt {
+  position: fixed; right: 12px; bottom: 12px; z-index: 900; width: min(300px, calc(100vw - 24px)); overflow: hidden;
+  font: 12px Tahoma, Verdana, sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.3); animation: ew-brb-in .3s ease-out;
+}
+.ew-brb-prompt-title { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 4px 2px 6px; font-weight: bold; }
+.ew-brb-prompt-title span { width: 20px; height: 16px; background: url('/approved/glass-butterfly.png') center / contain no-repeat; }
+.ew-brb-prompt-title button { margin-left: auto; width: 22px; height: 20px; padding: 0; font-size: 12px; cursor: pointer; }
+.ew-brb-prompt p { margin: 10px; line-height: 1.35; }
+.ew-brb-prompt-actions { display: flex; gap: 6px; padding: 0 10px 10px; }
+.ew-brb-prompt-actions button { min-height: 26px; padding: 3px 10px; cursor: pointer; font: inherit; }
+.ew-brb-error { color: #c0182a; }
+
+.ew-brb-prompt-classic { border: 2px solid #0750b7; border-radius: 8px; background: #fff; color: #142e4a; }
+.ew-brb-prompt-classic .ew-brb-prompt-title { color: #fff; background: linear-gradient(#75c2ff, #0a59c8 45%, #0744a7); text-shadow: 0 1px #034386; }
+.ew-brb-prompt-classic .ew-brb-prompt-title button { border: 1px solid #bce4ff; border-radius: 3px; background: #236fd1; color: #fff; }
+.ew-brb-prompt-classic .ew-brb-prompt-actions button { border: 1px solid #3d83d5; border-radius: 3px; background: linear-gradient(#fff, #dbe9fb); color: #142e4a; }
+.ew-brb-prompt-classic .ew-brb-primary { background: linear-gradient(#75c2ff, #0a59c8) !important; color: #fff !important; }
+
+.ew-brb-prompt-dead-signal { border: 1px solid #9eabb4; border-radius: 12px; color: #e8e7ea; background: linear-gradient(145deg, #788892, #1b242b 12%, #12191e 70%, #54646e); }
+.ew-brb-prompt-dead-signal .ew-brb-prompt-title { color: #f3d6da; background: linear-gradient(#873642, #321921); }
+.ew-brb-prompt-dead-signal .ew-brb-prompt-title span { background-image: url('/approved/dead-signal/branding/skeletal-fish.png'); }
+.ew-brb-prompt-dead-signal button { border: 1px solid #9d505b; border-radius: 4px; background: #321921; color: #f3d6da; }
+.ew-brb-prompt-dead-signal .ew-brb-primary { background: #873642; }
+.ew-brb-prompt-dead-signal .ew-brb-error { color: #ff7a86; }
+@keyframes ew-brb-in { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ew-brb-prompt { animation: none; } }
+
+/* Away lines in the buddy lists and auto-responses in chat. */
+.ew-away-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: italic; opacity: .85; font-size: 11px; }
+.ew-auto-reply { font-style: italic; opacity: .9; }
+.ew-auto-label { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 8px; font-size: 10px; font-style: normal; letter-spacing: .3px; opacity: .8; }
+.ew-profile-away { margin: 0 auto 12px; width: min(300px, 90%); text-align: center; font: 12px 'Segoe UI', Tahoma, sans-serif; }
+.ew-profile-away canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.ew-profile-away figcaption { margin-top: 4px; opacity: .8; }
