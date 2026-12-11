@@ -27,3 +27,4 @@ dist-web
 # Release builds
 release/
 builds/
+dist-web-old-assets

@@ -22,6 +22,8 @@ export const STARTER_LOOKS: StarterLook[] = [
     theme: { bg: '#f3ecff', panel: '#ffffff', ink: '#5b4a7a', accent: '#ffc8e1', heading: '#b06fd8', font: 'Trebuchet MS', pattern: 'none', look: 'pastel-kawaii' } },
   { id: 'scene-kid', name: 'Scene Kid', vibe: 'neon, zebra, checkers and 2008 emo', layout: 'classic',
     theme: { bg: '#111111', panel: '#1a1a1a', ink: '#ffffff', accent: '#39ff14', heading: '#ff2fa0', font: 'Verdana', pattern: 'none', look: 'scene-kid' } },
+  { id: 'star-grunge', name: 'Star Grunge', vibe: 'black + hot pink, numbered sections, hazard stripes and stars', layout: 'classic',
+    theme: { bg: '#0d0d0d', panel: '#141414', ink: '#ffffff', accent: '#ff4fa8', heading: '#ff9fd2', font: 'Arial', pattern: 'none', look: 'star-grunge' } },
 ]
 
 /** Puts a starter look on a profile, keeping everything the person already wrote. */

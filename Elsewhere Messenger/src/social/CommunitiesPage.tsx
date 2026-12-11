@@ -157,8 +157,8 @@ function TopicCard({ topic: t, onChange, onRemoved, full = false, inside = false
   return <article className="ews-win"><div className="ews-body ews-topic">
     <Votes score={t.score} mine={t.my_vote} onVote={vote} />
     <div className="ews-topic-main">
-      <small className="ews-muted">{t.pinned && <span className="ews-flair ews-flair-pin">📌 pinned</span>} {t.community && !full && !inside && <><a href={communityHref(t.community.slug)}><b>e/{t.community.slug}</b></a> · </>}
-        posted by <a href={profileHref(t.handle)}>@{t.handle}</a> · {timeAgo(t.created_at)} {t.flair && <span className="ews-flair">{t.flair}</span>}</small>
+      <small className="ews-muted">{t.pinned && <span className="ews-charm ews-charm-pin">📌 pinned</span>} {t.community && !full && !inside && <><a href={communityHref(t.community.slug)}><b>e/{t.community.slug}</b></a> · </>}
+        posted by <a href={profileHref(t.handle)}>@{t.handle}</a> · {timeAgo(t.created_at)} {t.flair && <span className="ews-charm">✦ {t.flair}</span>}</small>
       {full ? <h1 className="ews-topic-title">{t.title}</h1> : <h3 className="ews-topic-title"><a href={href}>{t.title}</a></h3>}
       {t.body && (full ? <RichText body={t.body} /> : <p className="ews-topic-text">{t.body}</p>)}
       <Photos photos={full ? t.photos : t.photos.slice(0, 1)} />
@@ -198,7 +198,7 @@ function TopicForm({ community: c, onDone, onCancel }: { community: Community; o
   return <form className="ews-compose ews-form" onSubmit={e => void submit(e)}><fieldset disabled={busy}>
     <input className="ews-input" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} required placeholder="title" aria-label="Title" autoFocus />
     <textarea value={body} onChange={e => setBody(e.target.value)} maxLength={8000} rows={5} placeholder="text (optional)" aria-label="Post text" />
-    {c.flairs.length > 0 && <div className="ews-chips">{c.flairs.map(f => <button type="button" key={f} className="ews-chip" aria-selected={flair === f} onClick={() => setFlair(flair === f ? null : f)}>{f}</button>)}</div>}
+    {c.flairs.length > 0 && <div className="ews-chips" role="group" aria-label="Pick a charm">{c.flairs.map(f => <button type="button" key={f} className="ews-chip" aria-selected={flair === f} onClick={() => setFlair(flair === f ? null : f)}>✦ {f}</button>)}</div>}
     {photos.length > 0 && <div className="ews-picked">{photos.map((p, i) => <div key={p.url} className="ews-picked-one">
       <img src={p.url} alt="" />
       <button type="button" className="ews-x" aria-label="Remove photo" onClick={() => setPhotos(photos.filter(x => x !== p))}>×</button>
@@ -282,7 +282,7 @@ function ReplyNode({ node: n, post, depth, canReply, onChange }: { node: Node; p
   return <div className={'ews-rnode' + (depth ? ' ews-rnode-kid' : '')}>
     <div className="ews-rhead">
       <Avatar person={n} size={24} />
-      <a className="ews-name" href={profileHref(n.handle)}>{n.display_name}</a>{n.op && <span className="ews-flair ews-flair-op">OP</span>}
+      <a className="ews-name" href={profileHref(n.handle)}>{n.display_name}</a>{n.op && <span className="ews-charm ews-charm-op">OP</span>}
       <small className="ews-muted">{timeAgo(n.created_at)}</small>
       {n.kids.length > 0 && <button type="button" className="ews-link" onClick={() => setFolded(f => !f)}>{folded ? `[+${n.kids.length}]` : '[−]'}</button>}
     </div>
@@ -336,7 +336,7 @@ function CommunityForm({ slug }: { slug?: string }) {
       <div><b>icon</b><div className="ews-chips">{ICONS.map(i => <button type="button" key={i} className="ews-chip" aria-selected={form.icon === i} onClick={() => setForm(f => ({ ...f, icon: i }))}>{i}</button>)}</div></div>
       <div><b>color</b><div className="ews-chips">{COLORS.map(c => <button type="button" key={c} className="ews-swatch" aria-label={c} aria-selected={form.color === c} style={{ background: c }} onClick={() => setForm(f => ({ ...f, color: c }))} />)}</div></div>
       <label>rules <small>(one per line, up to 10)</small><textarea value={form.rules} onChange={set('rules')} rows={4} placeholder={'be nice\ncredit the artist'} /></label>
-      <label>post flairs <small>(comma separated, up to 12)</small><input className="ews-input" value={form.flairs} onChange={set('flairs')} placeholder="Showcase, Help, WIP" /></label>
+      <label>post charms <small>(comma separated, up to 12)</small><input className="ews-input" value={form.flairs} onChange={set('flairs')} placeholder="Showcase, Help, WIP" /></label>
       <div className="ews-tools"><CommunityIcon c={form} size={42} /><b>e/{form.slug || 'name'}</b><span className="ews-spacer" />
         <a className="ews-btn" href={slug ? communityHref(slug) : communityHref()}>Cancel</a>
         <button type="submit" className="ews-btn ews-go">{busy ? 'Saving…' : slug ? 'Save' : 'Create'}</button></div>

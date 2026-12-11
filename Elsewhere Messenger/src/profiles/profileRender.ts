@@ -137,9 +137,9 @@ export type PollData = { status: 'ok' | 'missing'; question?: string; options?: 
 export const FONTS = ['Tahoma', 'Verdana', 'Trebuchet MS', 'Georgia', 'Courier New', 'Comic Sans MS', 'Segoe UI', 'Lucida Console', 'Arial']
 export const PATTERNS = ['elsewhaero', 'none', 'stars', 'hearts', 'grid', 'dots', 'checker', 'stripes', 'sparkles', 'halftone', 'phosphor', 'steel', 'graveyard']
 /** Starter looks: each is a class on the page (.ep-look-<id>) styled in profileRender.css. See src/profiles/starterLooks.ts. */
-export const LOOKS = ['classic-aero', 'y2k-ransom', 'myspace-angel', 'bubblegum-bloodbath', 'dead-signal', 'frutiger-dream', 'pastel-kawaii', 'scene-kid'] as const
+export const LOOKS = ['classic-aero', 'y2k-ransom', 'myspace-angel', 'bubblegum-bloodbath', 'dead-signal', 'frutiger-dream', 'pastel-kawaii', 'scene-kid', 'star-grunge'] as const
 /** Display fonts the looks use (loaded only when a profile has a look). */
-export const LOOK_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&family=Anton&family=Oswald:wght@700&family=PT+Serif:wght@700&family=Special+Elite&family=Bodoni+Moda:wght@900&family=Alfa+Slab+One&family=Great+Vibes&family=Nunito:wght@600;800&family=Creepster&family=VT323&family=Share+Tech+Mono&family=Fredoka:wght@500;700&family=Bungee&display=swap'
+export const LOOK_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&family=Anton&family=Oswald:wght@700&family=PT+Serif:wght@700&family=Special+Elite&family=Bodoni+Moda:wght@900&family=Alfa+Slab+One&family=Great+Vibes&family=Nunito:wght@600;800&family=Creepster&family=VT323&family=Share+Tech+Mono&family=Fredoka:wght@500;700&family=Bungee&family=Rubik+Dirt&display=swap'
 export const usesLook = (doc: Pick<ProfileDoc, 'theme'>) => Boolean(doc.theme.look)
 export const INTEREST_LABELS = ['General', 'Music', 'Movies', 'Television', 'Books', 'Games', 'Heroes']
 

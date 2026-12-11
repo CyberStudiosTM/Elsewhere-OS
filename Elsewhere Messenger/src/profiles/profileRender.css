@@ -320,4 +320,21 @@
 .ep-look-scene-kid .ep-name { font: 400 34px Bungee, Impact, sans-serif; color: var(--ep-heading); text-shadow: 3px 3px 0 var(--ep-accent); }
 .ep-look-scene-kid .ep-avatar, .ep-look-scene-kid .ep-friend-pic { border: 3px solid var(--ep-accent); border-radius: 0; }
 .ep-look-scene-kid .ep-button { border: 2px solid #fff; border-radius: 0; color: #111; background: var(--ep-accent); }
+/* Star Grunge: black and hot pink scene page with numbered sections, hazard stripes, checkers and star badges. */
+.ep-look-star-grunge { counter-reset: ep-sec; padding-top: 40px; background-image: radial-gradient(color-mix(in srgb, var(--ep-accent) 22%, transparent) 1.2px, transparent 1.6px); background-size: 9px 9px; }
+.ep-look-star-grunge::before { content: ''; left: 0; right: 0; top: 0; height: 26px; background: repeating-linear-gradient(135deg, var(--ep-accent) 0 16px, #0d0d0d 16px 32px); border-bottom: 3px solid #fff; }
+.ep-look-star-grunge::after { content: '✦ ✧ ★'; right: 14px; top: 34px; color: var(--ep-accent); font: 400 34px/1 Anton, Impact, sans-serif; letter-spacing: 6px; text-shadow: 0 0 10px color-mix(in srgb, var(--ep-accent) 70%, transparent); transform: rotate(-6deg); }
+.ep-look-star-grunge .ep-box { counter-increment: ep-sec; border: 2px solid #fff; border-radius: 0; background: var(--ep-panel); box-shadow: 5px 5px 0 var(--ep-accent); padding-bottom: 22px;
+  background-image: repeating-conic-gradient(#fff 0 25%, #0d0d0d 0 50%); background-size: 12px 12px; background-repeat: repeat-x; background-position: 0 100%; background-origin: border-box; }
+.ep-look-star-grunge .ep-box > * { background-color: transparent; }
+.ep-look-star-grunge .ep-box-title { display: flex; align-items: center; gap: 10px; margin: -1px -1px 10px; padding: 6px 12px; color: #0d0d0d; background: var(--ep-accent); font: 400 26px/1.1 'Rubik Dirt', Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .03em; text-shadow: none; border: 0; }
+.ep-look-star-grunge .ep-box-title::before { content: counter(ep-sec, decimal-leading-zero); flex: none; padding: 1px 7px; color: var(--ep-accent); background: #0d0d0d; font: 400 18px/1.2 Anton, Impact, sans-serif; }
+.ep-look-star-grunge .ep-box-title::after { content: '★'; margin-left: auto; color: #fff; font-size: 20px; }
+.ep-look-star-grunge .ep-identity { counter-increment: none; }
+.ep-look-star-grunge .ep-name { font: 400 46px/1 'Rubik Dirt', Anton, Impact, sans-serif; color: var(--ep-accent); text-transform: uppercase; -webkit-text-stroke: 1px #fff; text-shadow: 3px 3px 0 #0d0d0d, 5px 5px 0 var(--ep-heading); }
+.ep-look-star-grunge .ep-headline { display: inline-block; padding: 2px 8px; color: #0d0d0d; background: #fff; font-weight: 700; text-transform: lowercase; }
+.ep-look-star-grunge .ep-avatar { border: 0; border-radius: 0; padding: 10px; background: var(--ep-accent); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.ep-look-star-grunge .ep-friend-pic { border: 2px solid var(--ep-accent); border-radius: 0; color: #0d0d0d; background: var(--ep-accent); }
+.ep-look-star-grunge .ep-button { border: 2px solid #fff; border-radius: 0; color: #0d0d0d; background: var(--ep-accent); font-weight: 700; text-transform: uppercase; }
+.ep-look-star-grunge a { color: var(--ep-heading); }
 @media (max-width: 720px) { .ep-look::before, .ep-look::after { transform: scale(.7); } }
