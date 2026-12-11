@@ -172,11 +172,11 @@ a blank canvas for making anything: collages, stationery, little graphics and de
 
 **Activities → Creative Studio…**
 
-### ✿ pixel doll studio (beta)
+### ✿ pixel doll studio (coming soon)
 
-a layered dress-up studio for pixel dolls: bodies, skin tones, poses, hair, makeup, clothes and accessories, all stacked in proper layers. save your dolls, export crisp PNGs, or send them to Creative Studio.
+becoming an **early-2000s dollz maker**, like the old doll-making sites ♡ start from a doll base, pixel your own outfits with a pencil, paint bucket and mirror tool, recolor hair, eyes and skin in one click, and share what you make.
 
-*the doll art is still being drawn, so the beta uses simple placeholder shapes for now.*
+*coming soon. the test version in Activities is an early experiment and will be replaced.*
 
 **Activities → Pixel Doll Studio…**
 
@@ -248,7 +248,7 @@ what started as the approved Photo Studio design is now **Creative Studio**, ava
 | ☁️ **Skin Wardrobe** | 23 workspace looks in 4 collections. Classic is the default |
 | ♡ **My Gallery** | Finished pictures, editable projects and photo strips, with a Trash you can restore from |
 | 💅 **SkinMapper** | Design your own Messenger skins (beta) |
-| ✿ **Pixel Doll Studio** | Layered pixel dress-up (beta) |
+| ✿ **Pixel Doll Studio** | Early-2000s dollz maker (coming soon) |
 
 ---
 
