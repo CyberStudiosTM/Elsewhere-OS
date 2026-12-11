@@ -9,19 +9,19 @@
 
 **A nostalgic desktop messaging experience bringing the magic of early-2000s instant messaging into the modern internet.**
 
-<img src="https://img.shields.io/badge/VERSION-v0.2.72-C7B3F1?style=for-the-badge" alt="Version: 0.2.72">
+<img src="https://img.shields.io/badge/VERSION-v0.2.73-C7B3F1?style=for-the-badge" alt="Version: 0.2.73">
 <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_·_MAC_·_WEB-ABD8F0?style=for-the-badge" alt="Platform: Windows, Mac and Web">
 <img src="https://img.shields.io/badge/LICENSE-MIT-A8E7DE?style=for-the-badge" alt="License: MIT">
 <img src="https://img.shields.io/badge/STATUS-BETA-F4C4DD?style=for-the-badge" alt="Status: Beta">
 
 *A little piece of yesterday, reimagined by [CyberStudios™](https://github.com/CyberStudiosTM).*
 
-[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.72) · [What's New](#-whats-new-in-v0272) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
+[Download](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.73) · [What's New](#-whats-new-in-v0273) · [The Vision](#-the-elsewhere-experience) · [Releases](https://github.com/CyberStudiosTM/Elsewhere-OS/releases)
 
 <!--getit:readme-->
-### ♡ get elsewhere messenger · v0.2.72 beta
+### ♡ get elsewhere messenger · v0.2.73 beta
 
-[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.72/Elsewhere-Messenger_0.2.72_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.72/Elsewhere-Messenger_0.2.72_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
+[**⬇ Download for Windows**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.73/Elsewhere-Messenger_0.2.73_x64-setup.exe) &nbsp;·&nbsp; [**⬇ Download for Mac**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.73/Elsewhere-Messenger_0.2.73_macOS_universal.dmg) &nbsp;·&nbsp; [**📱 Sign in on the web**](https://elsewhereos.online/app/)
 
 *no account yet?* [**✧ make your free Elsewhere account**](https://elsewhereos.online/elsewhere-accounts/) · [setup guide](https://elsewhereos.online/messenger.html)
 <!--/getit:readme-->
@@ -92,8 +92,9 @@ not every planned integration is available in the public beta.
 
 ---
 
-## 💿 what's new in v0.2.72?
+## 💿 what's new in v0.2.73?
 
+<img src="https://img.shields.io/badge/NEW-GOTH_DROP-F4C4DD?style=for-the-badge" alt="Goth drop">
 <img src="https://img.shields.io/badge/NEW-STARTER_LOOKS-F4C4DD?style=for-the-badge" alt="Starter looks">
 <img src="https://img.shields.io/badge/NEW-ELSEWHERE_HOME-F4C4DD?style=for-the-badge" alt="Elsewhere Home">
 <img src="https://img.shields.io/badge/NEW-BRB.EXE-F4C4DD?style=for-the-badge" alt="brb.exe">
@@ -105,7 +106,9 @@ not every planned integration is available in the public beta.
 
 a *lot* has happened since v0.2.21. ♡
 
-> **✦ fresh in v0.2.72: 🎨 starter looks!** pick one of **8 ready-made profile looks** when you start your profile (or any time from Quick Customize): **Classic Aero, Y2K Ransom, MySpace Angel, Bubblegum Bloodbath, Dead Signal, Frutiger Dreamscape, Pastel Kawaii** and **Scene Kid**. your picture, words, song, Top 8 and guestbook fill in by themselves, you can still recolor everything, and switching looks never erases what you wrote ♡
+> **✦ fresh in v0.2.73: 🖤 the goth drop!** **36 new Web Treasures** (blinkies, glitter, dividers and stamps: horror, scene, emo, metal and a little Lisa Frank), a **black goth sticker pack** in Creative Studio (ravens, lace hearts, melting clocks, antique keys, bat-winged skulls), a 9th starter look, **Star Grunge** (black + hot pink, numbered sections, hazard stripes, a star-shaped profile pic), and community post tags are now called **charms** ✦
+>
+> **✦ v0.2.72: 🎨 starter looks!** pick one of **8 ready-made profile looks (9 now, with Star Grunge)** when you start your profile (or any time from Quick Customize): **Classic Aero, Y2K Ransom, MySpace Angel, Bubblegum Bloodbath, Dead Signal, Frutiger Dreamscape, Pastel Kawaii** and **Scene Kid**. your picture, words, song, Top 8 and guestbook fill in by themselves, you can still recolor everything, and switching looks never erases what you wrote ♡
 >
 > **✦ v0.2.71: 🏠 Elsewhere Home is in the app!** your **Home feed**, **Communities**, **notifications**, **profiles**, **journals**, **reblogs** and **asks** now open right inside Messenger (Activities → Elsewhere Home…), the same as on [elsewhereos.online](https://elsewhereos.online). profiles got a glow-up too: one big window with a **cover header**, your Top 8 and your timeline, and it stays that way until you design your own page. **Remember my password** works now (it lives in your computer's secure vault, never in a file), and **Discord, Spotify, Instagram and X** connect on the web too, so Elsewhere is the same everywhere ♡
 >
@@ -193,7 +196,7 @@ the old Winks button is now **Web Treasures**, with the Elsewhere Collection and
 
 for every detail, see the release notes:
 
-[**✧ Elsewhere Messenger v0.2.72 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.72)
+[**✧ Elsewhere Messenger v0.2.73 Release Notes**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/tag/messenger-v0.2.73)
 
 ---
 
@@ -201,9 +204,9 @@ for every detail, see the release notes:
 
 ### ୨୧ Windows x64
 
-**Current documented beta: v0.2.72**
+**Current documented beta: v0.2.73**
 
-[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.72/Elsewhere-Messenger_0.2.72_x64-setup.exe)
+[**☁️ Download Elsewhere Messenger Setup**](https://github.com/CyberStudiosTM/Elsewhere-OS/releases/download/messenger-v0.2.73/Elsewhere-Messenger_0.2.73_x64-setup.exe)
 
 ### ୨୧ macOS (Apple Silicon & Intel)
 
