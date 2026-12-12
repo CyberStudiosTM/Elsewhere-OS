@@ -3,6 +3,7 @@ import NotificationsPage from './NotificationsPage'
 import CommunitiesPage from './CommunitiesPage'
 import ProfilePage from './ProfilePage'
 import SocialShell from './SocialShell'
+import { DiscoverPage } from './HomeExtras'
 import { useSocial } from './socialContext'
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -19,6 +20,7 @@ export default function SocialApp() {
     history.replaceState(null, '', '?' + params)
   }
   if (params.has('communities')) return <SocialShell page="communities" rail={false}><CommunitiesPage key={location.search} /></SocialShell>
+  if (params.has('discover')) return <SocialShell page="discover"><DiscoverPage /></SocialShell>
   if (params.has('notifications')) return <SocialShell page="notifications"><NotificationsPage /></SocialShell>
   if (params.has('people')) {
     const handle = (params.get('people') || '').trim().replace(/^@/, '').toLowerCase()

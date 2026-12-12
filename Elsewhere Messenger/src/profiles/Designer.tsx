@@ -221,7 +221,7 @@ export default function Designer({ doc, data, onDoc, onSave, onLeave, dirty, pic
   }
   async function addWebring() {
     const rings = listWebrings ? await listWebrings().catch(() => []) : []
-    if (!rings.length) { onError('Start or join a webring in Elsewhere Home first.'); return }
+    if (!rings.length) { onError('Start or join a webring in Discover (on your Home feed) first.'); return }
     const pick = rings.length === 1 ? 0 : Number(window.prompt('Which webring?\n' + rings.map((r, i) => `${i + 1}. ${r.name}`).join('\n'), '1')) - 1
     const ring = rings[pick]; if (!ring) return
     const z = design.elements.reduce((m, e) => Math.max(m, e.z), 0) + 1

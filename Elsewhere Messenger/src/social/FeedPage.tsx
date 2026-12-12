@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import AwayStories from './AwayStories'
 import Composer from './Composer'
+import { BulletinStack } from './HomeExtras'
 import PostCard, { CommentRow, ReblogBox, type PostEvents } from './PostCard'
 import { SignInCard, Win } from './SocialShell'
 import { useSocial } from './socialContext'
@@ -70,6 +71,7 @@ export default function FeedPage({ explore = false }: { explore?: boolean }) {
       <button type="button" role="tab" className="ews-chip" aria-selected={scope === 'following'} onClick={() => setScope('following')}>Following</button>
       <button type="button" role="tab" className="ews-chip" aria-selected={scope === 'everything'} onClick={() => setScope('everything')}>Everything</button>
     </div>}
+    {!explore && scope === 'friends' && <BulletinStack />}
     {scope && <PostList scope={scope} revision={revision} empty={<Win title={scope === 'friends' ? 'quiet in here' : 'nothing yet'}>
       {scope === 'following' ? <p>Follow people from their profiles to see their posts here. <button type="button" className="ews-link" onClick={() => setScope('everything')}>See everything on Elsewhere</button></p>
         : scope === 'friends' ? <p>No posts from your friends yet. <button type="button" className="ews-link" onClick={() => setScope('everything')}>See everything on Elsewhere</button></p>

@@ -48,7 +48,7 @@ async function openExternal(url: string) {
   else window.location.href = url
 }
 export const openDefaultMail = () => openExternal('mailto:')
-const CONTACT_EMAIL = 'elsewhere.os.info@gmail.com'
+const CONTACT_EMAIL = 'info@elsewhereos.online'
 /** Opens an email to the Elsewhere team about a Web Treasure (credit fix or removal). */
 export function requestTreasureRemoval(name?: string) {
   const subject = 'Web Treasures: credit or removal request' + (name ? ` (${name.slice(0, 80)})` : '')

@@ -172,7 +172,7 @@ export default function WebTreasuresPanel({ skin, onClose }: { skin: 'classic' |
       {notice && <p className="ew-treasures-notice" role="status">{notice}</p>}
       <footer className="ew-treasures-footer">
         All graphics belong to their original creators ♡ Made one of these?{' '}
-        <button type="button" className="ew-treasures-link" onClick={() => void requestTreasureRemoval().catch(() => window.alert('Email elsewhere.os.info@gmail.com to have a resource credited or removed.'))}>
+        <button type="button" className="ew-treasures-link" onClick={() => void requestTreasureRemoval().catch(() => window.alert('Email info@elsewhereos.online to have a resource credited or removed.'))}>
           Click here to have a resource credited or removed</button>.
       </footer>
       <input ref={upload} type="file" hidden multiple accept={TYPES.join(',')} onChange={event => { void uploadFiles(event.target.files); event.target.value = '' }} />

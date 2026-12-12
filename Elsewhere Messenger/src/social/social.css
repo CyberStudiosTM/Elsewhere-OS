@@ -437,3 +437,16 @@ h1.ews-topic-title { font-size: 20px; }
 
 .ews-topic .ews-photos-1 img { max-height: 340px; }
 .ews-topic .ews-photos { max-width: 520px; }
+
+/* Home extras (the old Elsewhere Home hub, folded into the Home feed) */
+.ews-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.ews-row .ews-btn { flex: 1; text-align: center; }
+.ews-mypage p { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0; border-bottom: 1px dotted #b9d3ee; }
+.ews-webring { padding: 5px 0; border-bottom: 1px dotted #b9d3ee; }
+.ews-webring b { display: block; }
+.ews-webring p { margin: 2px 0; }
+.ews-discover { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ews-discover .ews-input { flex: 1 1 160px; }
+.ews-field { display: grid; gap: 4px; margin-top: 8px; }
+.ews-bulletin .ews-text { white-space: pre-wrap; }
+.ews-bulletin-more { display: block; margin: -4px auto 10px; }

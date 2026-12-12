@@ -91,6 +91,16 @@ const profile: SocialProfile = { status: 'ok', access: 'owner', locked: false, i
     case 'get_elsewhere_asks': return { can_ask: false, mine: true, items: [{ id: 'k1', body: 'fav song rn?', answer: 'myspace by yameii', answered_at: ago(70), created_at: ago(90), anonymous: true, handle: null, display_name: null, avatar: null, can_delete: true },
       { id: 'k2', body: 'how do u make ur page so cute', answer: null, answered_at: null, created_at: ago(20), anonymous: false, ...doll, can_delete: true }] }
     case 'get_elsewhere_post_reports': return [{ post: 'p', kind: 'feed', parent: null, title: null, body: 'buy followers at spam.example', created_at: ago(50), handle: 'spammer', display_name: 'spammer', reports: 2, reasons: ['spam', 'scam link'] }]
+    case 'get_elsewhere_home': return { views: 128, requests: 2, discoverable: true, tags: ['y2k', 'frutiger aero'], more: false,
+      bulletins: [{ id: 'b1', ...doll, body: '~*~ new survey!! ~*~\nfill it out & repost so i can snoop ♡ 1. fav song rn? 2. last thing u bought? 3. who’s ur #1 in ur top 8 and why?? sign my guestbook if u read this', created_at: ago(12) },
+        { id: 'b2', ...aero, body: 'new away message skin just dropped on my page, go look 🫧', created_at: ago(300) }],
+      guestbook: [{ id: 'g1', ...doll, body: 'thanks for the add!!', created_at: ago(1500) }, { id: 'g2', ...mint, body: 'ur page is so cute', created_at: ago(900) }],
+      saved: [doll, aero, witch].map(p => ({ handle: p.handle, display_name: p.display_name })) }
+    case 'my_elsewhere_webrings': return [{ id: 'w1', name: 'frutiger aero ring', about: 'glossy pages only', mine: true, status: 'member', members: 24, pending: ['mintchoco'] },
+      { id: 'w2', name: 'scene kids united', about: '', mine: false, status: 'member', members: 51, pending: [] }]
+    case 'elsewhere_webring_nav': return { status: 'ok', name: 'ring', members: 24, prev: 'aerogrrl', random: 'mintchoco', next: 'dollfacedemon' }
+    case 'search_elsewhere_profiles': return [{ ...doll, tags: ['scene', 'y2k'] }, { ...aero, tags: ['frutiger aero'] }]
+    case 'random_elsewhere_profile': return 'aerogrrl'
     default: return null
   }
 }

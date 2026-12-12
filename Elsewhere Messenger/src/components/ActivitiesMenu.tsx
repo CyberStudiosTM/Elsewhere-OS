@@ -31,7 +31,7 @@ export default function ActivitiesMenu({ anchor, skin, onClose }: { anchor: HTML
     <button type="button" role="menuitem" onClick={() => { onClose(); toolbarAction({ kind: 'media-player' }) }} title="Play your music and videos">Media Player… <span>(beta)</span></button>
     <button type="button" role="menuitem" onClick={() => { onClose(); toolbarAction({ kind: 'brb' }) }} title="Make an away message card">brb.exe…</button>
     {studio
-      ? <button type="button" role="menuitem" title="Make and dress your own pixel doll" onClick={() => { onClose(); toolbarAction({ kind: 'pixel-doll' }) }}>Pixel Doll Studio… <span>(beta)</span></button>
+      ? <button type="button" role="menuitem" title="Early test: Pixel Doll Studio is becoming an early-2000s dollz maker" onClick={() => { onClose(); toolbarAction({ kind: 'pixel-doll' }) }}>Pixel Doll Studio… <span>(beta)</span></button>
       : <button type="button" role="menuitem" disabled title="Coming soon">Pixel Doll Studio <span>(coming soon)</span></button>}
   </div>
 }

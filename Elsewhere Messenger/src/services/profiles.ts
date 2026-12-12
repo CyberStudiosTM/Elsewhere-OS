@@ -50,6 +50,12 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
 
 export const getProfile = (handle: string) => call<ProfileData>('get_elsewhere_profile', { target_handle: handle.replace(/^@/, '') })
 export const getMyProfile = () => call<MyProfile>('get_my_elsewhere_profile')
+/** Name and @handle changes go through checked server functions (supabase/24_name_and_handle_changes.sql). */
+export const changeDisplayName = (name: string) => call<string>('change_elsewhere_display_name', { new_name: name })
+export const changeHandle = (handle: string) => call<string>('change_elsewhere_handle', { new_handle: handle })
+/** Handles are 3–30 characters: lowercase letters, numbers, _ and . (the same rule as sign-up). */
+export const cleanHandle = (text: string) => text.trim().replace(/^@/, '').toLowerCase()
+export const validHandle = (handle: string) => /^[a-z0-9_.]{3,30}$/.test(handle)
 export const saveProfile = (doc: ProfileDoc, visibility: MyProfile['visibility'], guestbook: MyProfile['guestbook'], publish: boolean) =>
   call<{ saved: boolean; published: boolean }>('save_elsewhere_profile', { doc, page_visibility: visibility, guestbook_mode: guestbook, publish })
 export const unpublishProfile = () => call<void>('unpublish_elsewhere_profile')

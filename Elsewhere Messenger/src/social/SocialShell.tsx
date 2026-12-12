@@ -6,6 +6,7 @@ import { useSocialAccount } from '../services/socialClient'
 import { useElsewhereLive, useElsewhereLiveHost } from '../services/elsewhereLive'
 import { communityHref, devMock, brbHref, butterflySrc, editProfileHref, inApp, siteHref, wallpaperSrc, messengerHref, onlineHref, profileHref, social, tagHref, type CommunityCard, type Me, type MeResult, type Section } from './socialApi'
 import Avatar from './Avatar'
+import { HomeRailBoxes } from './HomeExtras'
 import { ShellContext, type ShellState } from './socialContext'
 import './social.css'
 
@@ -51,7 +52,7 @@ export default function SocialShell({ page, children, rail = true, slim = false 
       <div className={'ews-page' + (me && slim ? ' ews-page-slim' : me && rail ? '' : ' ews-page-norail') + (me ? '' : ' ews-page-solo')}>
         {me && (slim ? <SlimNav me={me} page={page} /> : <LeftNav me={me} page={page} communities={communities} />)}
         <main className="ews-col ews-main" id="ews-main">{children}</main>
-        {me && rail && <RightRail me={me} communities={communities} />}
+        {me && rail && <RightRail me={me} communities={communities} home={page === 'home'} />}
       </div>
       {me && <TabBar me={me} page={page} />}
     </div>
@@ -126,6 +127,7 @@ function LeftNav({ me, page, communities }: { me: Me; page: ShellPage; communiti
       <nav className="ews-body ews-nav" aria-label="Elsewhere">
         {item('home', onlineHref('feed'), '🏠', 'Home')}
         {item('explore', onlineHref('feed', '', { scope: 'everything' }), '🔭', 'Explore')}
+        {item('discover', onlineHref('discover'), '🔍', 'Discover')}
         {item('communities', communityHref(), '🫧', 'Communities')}
         {item('journal', onlineHref('journal'), '📓', 'My Journal')}
         {item('notifications', onlineHref('notifications'), '💌', 'Notifications', me.unread + (me.moderator ? me.open_reports : 0))}
@@ -154,6 +156,7 @@ function SlimNav({ me, page }: { me: Me; page: ShellPage }) {
   return <aside className="ews-col ews-left ews-slim"><nav className="ews-sticky ews-slim-nav" aria-label="Elsewhere">
     {item('home', onlineHref('feed'), '🏠', 'Home')}
     {item('explore', onlineHref('feed', '', { scope: 'everything' }), '🔭', 'Explore')}
+    {item('discover', onlineHref('discover'), '🔍', 'Discover')}
     {item('communities', communityHref(), '🫧', 'Communities')}
     {item('journal', onlineHref('journal'), '📓', 'Journal')}
     {item('notifications', onlineHref('notifications'), '💌', 'Alerts', me.unread + (me.moderator ? me.open_reports : 0))}
@@ -165,7 +168,7 @@ function SlimNav({ me, page }: { me: Me; page: ShellPage }) {
 }
 
 const STATUS_ORDER = { online: 0, away: 1, busy: 2, offline: 3 } as const
-function RightRail({ me, communities }: { me: Me; communities: CommunityCard[] | null }) {
+function RightRail({ me, communities, home }: { me: Me; communities: CommunityCard[] | null; home: boolean }) {
   const live = useElsewhereLive()
   const buddies = me.friends.map(f => ({ ...f, live: live.status[f.id] ?? 'offline' }))
     .sort((a, b) => STATUS_ORDER[a.live] - STATUS_ORDER[b.live])
@@ -183,6 +186,7 @@ function RightRail({ me, communities }: { me: Me; communities: CommunityCard[] |
         {showOffline ? 'hide offline' : `show offline (${me.friends.length - online.length})`}</button>}
       <a className="ews-btn ews-wide" href={messengerHref}><img src={icon('mail')} alt="" />open Messenger</a>
     </div></section>
+    {home && <HomeRailBoxes me={me} />}
     {me.trending.length > 0 && <section className="ews-win"><div className="ews-bar">✦ trending in Elsewhere</div><div className="ews-body">
       {me.trending.map(t => <a className="ews-trend" key={t.tag} href={tagHref(t.tag)}><b>#{t.tag}</b><small>{t.posts} {t.posts === 1 ? 'post' : 'posts'}</small></a>)}
     </div></section>}

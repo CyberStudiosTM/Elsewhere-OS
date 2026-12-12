@@ -154,3 +154,4 @@
 .pa-looks-open { width: 100%; margin-bottom: 6px; font-weight: bold; }
 @media (max-width: 860px) { .pa-looks { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 420px) { .pa-looks { grid-template-columns: 1fr; } }
+.pa-warn { color: #b3261e; }

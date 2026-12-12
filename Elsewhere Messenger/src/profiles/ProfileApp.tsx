@@ -3,13 +3,12 @@ import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { FONTS, INTEREST_LABELS, LAYOUT_DEFAULTS, PATTERNS, usesDesign, blankDoc, normalizeAssets, normalizeDesign, normalizeDoc, renderProfile, type ProfileData, type ProfileDoc } from './profileRender'
 import { applyStarterLook, STARTER_LOOKS, starterThumb } from './starterLooks'
-import { ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
+import { changeDisplayName, changeHandle, cleanHandle, validHandle, ownDomainKit, profileShortUrl, countProfileView, createPoll, getPoll, votePoll, myWebrings, setProfileSaved, webringNav, deleteBulletin, getMyProfile, getProfile, getProfileVersion, listProfileVersions, type ProfileVersion, postBulletin, profileWebUrl, removeGuestbookEntry, saveProfile, signGuestbook, unpublishProfile, type MyProfile } from '../services/profiles'
 import { toolbarAction } from '../services/toolbarActions'
 import { uploadProfilePicture } from '../services/profileMedia'
 import { importPageFile, pickPageFile } from './pageImport'
 import { ELSEWHERE_BUDDY_PREFIX } from '../services/connectedClient'
 import Designer from './Designer'
-import HomeApp from './HomeApp'
 import ExchangeApp from './ExchangeApp'
 import BrbProfileCard from '../brb/BrbProfileCard'
 import './profileRender.css'
@@ -90,7 +89,8 @@ export default function ProfileApp() {
     try {
       const me = await getMyProfile().catch(() => null)
       setMine(me)
-      if (handle === '~home') { if (!me) setError('Sign in to Elsewhere to see your Home.'); return }
+      // The old separate Home hub is now part of the Home feed: old links and menus land there.
+      if (handle === '~home') { toolbarAction({ kind: 'social', query: 'feed=' }); if (isTauri()) void getCurrentWindow().close(); return }
       if (handle === '~exchange') { if (!me) setError('Sign in to Elsewhere to use the Creative Exchange.'); else setDoc(normalizeDoc(me.draft)); return }
       const target = handle === 'me' ? me?.handle : handle
       if (!target) { setError('Sign in to Elsewhere to see profiles.'); return }
@@ -173,7 +173,6 @@ export default function ProfileApp() {
       if (!editing) list.push({ label: '✎ Edit profile', onClick: () => setEditing(true), primary: true })
       list.push({ label: '🔗 Copy link', onClick: () => { void navigator.clipboard?.writeText(profileWebUrl(data.handle!)).then(() => setNotice('Profile link copied.')) } })
       list.push(feed)
-      list.push({ label: '🏠 Home', onClick: () => open('~home') })
       list.push({ label: '✦ Exchange', onClick: () => open('~exchange') })
       list.push({ label: '⇪ Import page', onClick: () => void importPage() })
       if (!editing) list.push({ label: viewAs === 'me' ? '👁 View as: me' : viewAs === 'friend' ? '👁 View as: a friend' : '👁 View as: the public',
@@ -242,7 +241,7 @@ export default function ProfileApp() {
         try { localStorage.setItem(RECOVERY, JSON.stringify({ handle: mine.handle, doc: next })) } catch { /* full */ }
         setMode(kind === 'style' ? 'quick' : 'designer'); setEditing(true); setHandle(mine.handle); setData(null)
       }} />}</div>
-    : handle === '~home' ? <div className="pa-body pa-home">{mine && <HomeApp onOpen={h => open(h === 'me' ? mine.handle : h)} onError={m => { if (/^(Joined|Request sent)/.test(m)) setNotice(m); else setError(m) }} />}</div>
+    : handle === '~home' ? <div className="pa-body"><p className="pa-empty">Opening your Home feed…</p></div>
     : editing && isMine && mode === 'designer' && previewData ? <div className="pa-body pa-designer">
       <Designer doc={doc} data={previewData} dirty={dirty} onDoc={next => { setDoc(next); setDirty(true) }} onSave={publish => void save(publish)}
         onLeave={() => setMode('quick')} pickImage={file => shrinkImage(file, 800, 800)} onError={setError} createPoll={createPoll} listWebrings={myWebrings} uploadPicture={uploadProfilePicture} startPage={startPage} onExit={() => void (dirty ? save(false) : Promise.resolve()).then(() => setEditing(false))} />
@@ -257,6 +256,7 @@ export default function ProfileApp() {
         {usesDesign(doc) && <small>Your profile uses your Visual Designer page. Text, pictures and friends you set here still show in its pieces.</small>}
         {data?.published && <button type="button" className="pa-link" onClick={() => { if (window.confirm('Unpublish your profile? Visitors will see “Profile not found” until you publish again.')) void unpublishProfile().then(load) }}>Unpublish</button>}
 
+        {mine && <NameAndHandle mine={mine} onChanged={(next, message) => { setNotice(message); if (next) { setHandle(next); setData(null) } void load() }} onError={setError} />}
         <details open><summary>Layout & colors</summary>
           <button type="button" className="pa-looks-open" onClick={() => setChoosing(true)}>🎨 Starter looks{doc.theme.look ? ` · ${STARTER_LOOKS.find(l => l.id === doc.theme.look)?.name ?? ''}` : ''}</button>
           {doc.theme.look && <button type="button" className="pa-link" onClick={() => theme({ look: undefined })}>Use plain colors (no look)</button>}
@@ -340,4 +340,33 @@ export default function ProfileApp() {
       <main className="pa-view">{previewData?.handle && <BrbProfileCard handle={previewData.handle} />}{previewData ? <Preview data={previewData} onOpen={open} buttons={buttons} onChanged={() => void load()} /> : !error && <p className="pa-loading">Loading…</p>}</main>
     </div>}
   </div>
+}
+
+/** Display name + @handle. These save straight away (they aren't part of the draft you publish). */
+function NameAndHandle({ mine, onChanged, onError }: { mine: MyProfile; onChanged: (newHandle: string | null, message: string) => void; onError: (message: string) => void }) {
+  const [name, setName] = useState(mine.display_name)
+  const [handle, setHandleText] = useState(mine.handle)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { setName(mine.display_name); setHandleText(mine.handle) }, [mine.display_name, mine.handle])
+  const wanted = cleanHandle(handle)
+  const handleProblem = wanted && !validHandle(wanted) ? '3 to 30 characters: lowercase letters, numbers, _ and .' : ''
+  const run = async (job: () => Promise<void>) => {
+    setBusy(true)
+    try { await job() } catch (cause) { onError(cause instanceof Error ? cause.message : String(cause)) } finally { setBusy(false) }
+  }
+  return <details open><summary>Name & @handle</summary>
+    <label>Display name<input value={name} maxLength={60} onChange={e => setName(e.target.value)} /></label>
+    <button type="button" disabled={busy || !name.trim() || name.trim() === mine.display_name}
+      onClick={() => void run(async () => { await changeDisplayName(name); onChanged(null, 'Name updated ♡') })}>Save name</button>
+    <label>@handle<input value={handle} maxLength={31} spellCheck={false} autoCapitalize="none" onChange={e => setHandleText(e.target.value.toLowerCase())} aria-invalid={Boolean(handleProblem)} /></label>
+    {handleProblem && <small className="pa-warn">{handleProblem}</small>}
+    <button type="button" disabled={busy || !wanted || Boolean(handleProblem) || wanted === mine.handle}
+      onClick={() => {
+        if (!window.confirm(`Change your @handle to @${wanted}?
+
+Your friends, messages and posts stay with you. Old links to @${mine.handle} forward to your new handle for 30 days. You can change it again in 14 days.`)) return
+        void run(async () => { const next = await changeHandle(wanted); onChanged(next, `You're @${next} now ♡`) })
+      }}>Change @handle</button>
+    <small>Names change any time. Your @handle can change once every 14 days.</small>
+  </details>
 }

@@ -300,7 +300,7 @@ export default function ClassicMenuBar(
               )}
 
               <hr />
-              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'profile', handle: '~home' }))}>Elsewhere Home...</button>
+              <button type="button" onClick={() => run(() => toolbarAction({ kind: 'social', query: 'feed=' }))}>Elsewhere Home...</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'profile', handle: '~exchange' }))}>Creative Exchange...</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'profile' }))}>My Profile...</button>
               <button type="button" onClick={() => run(() => toolbarAction({ kind: 'profile', edit: true }))}>Edit My Profile...</button>

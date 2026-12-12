@@ -16,7 +16,7 @@ export const siteHref = (path: string) => (inApp ? SITE : '') + path
 export const fullProfileHref = (handle: string) => siteHref('/profile.html?u=' + encodeURIComponent(handle))
 export const editProfileHref = inApp ? '#elsewhere:edit-profile' : webDev ? devPage() + '?web=1&profile=me&edit=1' : import.meta.env.BASE_URL + '?profile=me&edit=1'
 
-export type Section = 'journal' | 'feed' | 'forums' | 'notifications' | 'people' | 'communities'
+export type Section = 'journal' | 'feed' | 'forums' | 'notifications' | 'people' | 'communities' | 'discover'
 export function onlineHref(section: Section, value = '', extra: Record<string, string> = {}) {
   const query = new URLSearchParams({ [section]: value, ...extra })
   if (webDev) query.set('web', '1')
@@ -97,6 +97,16 @@ export async function rpc<T>(name: string, args: Record<string, unknown> = {}): 
 type Cursor = { created_at: string; id: string } | undefined
 const page = (last: Cursor) => ({ p_before: last?.created_at ?? null, p_before_id: last?.id ?? null })
 
+/** What used to be the separate Elsewhere Home hub, now folded into the Home feed (supabase/14_profile_home.sql). */
+export type HomeExtras = {
+  bulletins: { id: string; body: string; created_at: string; handle: string; display_name: string }[]
+  guestbook: { id: string; body: string; created_at: string; handle: string; display_name: string }[]
+  saved: { handle: string; display_name: string }[]
+  requests: number; views: number; discoverable: boolean; tags: string[]; more: boolean
+}
+export type Ring = { id: string; name: string; about: string; mine: boolean; status: 'pending' | 'member'; members: number; pending: string[] }
+export type RingNav = { status: 'ok' | 'missing'; name?: string; members?: number; prev?: string; next?: string; random?: string }
+
 export type Scope = 'friends' | 'following' | 'everything' | 'person' | 'tag' | 'photos'
 export const social = {
   me: () => rpc<MeResult>('get_elsewhere_social_me'),
@@ -143,6 +153,18 @@ export const social = {
   deleteAsk: (id: string) => rpc<void>('delete_elsewhere_ask', { p_id: id }),
   reportAccount: (person: string, explanation: string) => rpc<void>('report_elsewhere_account', { person, explanation }),
   answerFriend: (person: string, accept: boolean) => rpc<void>('answer_elsewhere_friend', { person, accept_request: accept }),
+  // ---- Home extras: bulletins, guestbook, saved profiles, stats, Discover, webrings
+  home: (before?: string) => rpc<HomeExtras>('get_elsewhere_home', before ? { before } : {}),
+  saveProfile: (handle: string, keep: boolean) => rpc<void>('set_elsewhere_profile_saved', { target_handle: handle, keep }),
+  searchProfiles: (query: string, tag = '') => rpc<{ handle: string; display_name: string; tags: string[] }[]>('search_elsewhere_profiles', { query, tag: tag || null }),
+  randomProfile: () => rpc<string | null>('random_elsewhere_profile'),
+  setDiscovery: (discoverable: boolean, tags: string[]) => rpc<void>('set_elsewhere_profile_discovery', { discoverable, tags }),
+  rings: () => rpc<Ring[]>('my_elsewhere_webrings'),
+  ringNav: (id: string, from: string) => rpc<RingNav>('elsewhere_webring_nav', { ring_id: id, from_handle: from }),
+  createRing: (name: string, about: string) => rpc<string>('create_elsewhere_webring', { ring_name: name, ring_about: about }),
+  joinRing: (id: string) => rpc<string>('join_elsewhere_webring', { ring_id: id }),
+  leaveRing: (id: string) => rpc<void>('leave_elsewhere_webring', { ring_id: id }),
+  manageRing: (id: string, handle: string, approve: boolean) => rpc<void>('manage_elsewhere_webring', { ring_id: id, member_handle: handle, approve }),
 }
 
 // ---------- Photos (private bucket, signed links) ----------
